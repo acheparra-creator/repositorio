@@ -2,14 +2,14 @@
 
 **Formato:** vertical 9:16 (1080 × 1920), 50–60 s, español, sin subtítulos.
 **Composición:** tú a cámara en la mitad inferior (de pecho hacia arriba); la animación vive en la mitad superior y a los lados. Todo texto en pantalla va arriba del 60 % superior para no quedar detrás de tu cuerpo ni de los botones de TikTok (columna derecha y franja inferior).
-**Ritmo:** ~2.5 palabras por segundo. El texto hablado suma unas 140 palabras.
+**Ritmo:** ~2.5 palabras por segundo. El texto hablado suma unas 145 palabras (≈ 55–58 s a ritmo normal).
 
 ---
 
 ## Escena 1 — Gancho (0–4 s)
 
 **Dices:**
-> ¿Tu orina hace espuma? En nuestro estudio medimos esa espuma. Te cuento qué encontramos.
+> ¿Tu orina hace espuma? Medimos esa espuma en el laboratorio. Esto encontramos.
 
 **Fondo animado:** un vaso de orina (amarillo claro) con burbujas que suben y crecen hasta llenar la parte alta de la pantalla.
 **Texto en pantalla:** «¿Espuma = riñón?»
@@ -19,7 +19,7 @@
 ## Escena 2 — El problema (4–11 s)
 
 **Dices:**
-> La espuma puede ser señal de que el riñón deja escapar proteína. Pero "mucha espuma" cada quien la ve distinto. Por eso decidimos medirla.
+> La espuma puede indicar que el riñón deja escapar proteína. Pero cada quien la ve distinto, así que la medimos.
 
 **Fondo animado:** un riñón que deja pasar pequeñas esferas (proteínas) hacia un vaso; luego dos ojos con signos de interrogación sobre el mismo vaso.
 **Texto en pantalla:** «Proteína en la orina»
@@ -29,9 +29,9 @@
 ## Escena 3 — El método Ross-Miles (11–33 s)
 
 **Dices:**
-> Usamos un método creado para medir la espuma de los jabones: el de Ross-Miles.
-> Tomamos la orina de 24 horas de 85 pacientes. La calentamos a temperatura del cuerpo. La dejamos caer siempre desde la misma altura dentro de un tubo con agua. Y medimos la espuma dos veces: al momento, y diez minutos después.
-> Al final comparamos esa espuma con la proteína que midió el laboratorio.
+> Usamos el método Ross-Miles, creado para medir la espuma de los jabones.
+> Con la orina de 24 horas de 85 pacientes: la calentamos a temperatura del cuerpo, la dejamos caer siempre desde la misma altura en un tubo con agua, y medimos la espuma al momento y a los diez minutos.
+> Luego la comparamos con la proteína que midió el laboratorio.
 
 **Fondo animado (en pasos, sincronizado con cada frase):**
 1. Pompa de jabón → se transforma en el rótulo «Ross-Miles».
@@ -48,8 +48,8 @@
 ## Escena 4 — Resultados (33–45 s)
 
 **Dices:**
-> Resultado: a más proteína, más espuma.
-> Y la espuma que seguía ahí a los diez minutos fue la que mejor reflejó cuánta proteína pierde el riñón.
+> A más proteína, más espuma.
+> Y la espuma que seguía a los diez minutos fue la que mejor reflejó la proteína.
 
 **Fondo animado:** cuatro cilindros en fila, de menos a más proteína, con capas de espuma que crecen de izquierda a derecha (basado en la Figura 2D del artículo). Después, un reloj en «10 min» se ilumina sobre el último cilindro.
 **Texto en pantalla:** «+ proteína → + espuma»
@@ -59,7 +59,7 @@
 ## Escena 5 — Lo que NO significa (45–55 s)
 
 **Dices:**
-> Ojo: es un primer estudio. Medir la espuma no reemplaza el examen de laboratorio, y la espuma que ves en casa no basta para saber si tienes proteína. Si notas espuma que no se va, coméntalo con tu médico y pide un examen de orina.
+> Ojo: es un primer estudio. No reemplaza el examen de laboratorio, y la espuma que ves en casa no basta. Si notas espuma que no se va, coméntalo con tu médico.
 
 **Fondo animado:** el cilindro se aleja; aparece un tubo de laboratorio con una palomita verde. Luego un estetoscopio.
 **Texto en pantalla:** «La espuma sola no diagnostica»
