@@ -1,11 +1,12 @@
 # Fondo animado del guion final (53 s)
 
-- `fondo-53s-con-sonido.mp4`: video vertical de 1080 × 1920, 30 fps, 53 s, con efectos de sonido.
+- `fondo-53s-pantalla-dividida.mp4`: video vertical de 1080 × 1920, 30 fps, 53 s, con efectos de sonido. La mitad superior es la animación; la inferior, un fondo fijo de laboratorio para ti, separado por una franja con espuma.
+- `fondo-inferior-fijo.png`: el fondo de la mitad inferior en imagen (1080 × 960), por si lo prefieres como capa aparte en el editor.
 - `audio/efectos.wav`: solo los efectos (48 kHz, pico a −6 dBFS), para que en el editor los subas o bajes por debajo de tu voz.
 - `audio/sfx.py`: genera los efectos. Todos son sintetizados; no hay muestras ni música de terceros.
 - `animacion.html`: el código de la animación. Ábrelo en el navegador para verla en bucle.
 
-Toda la información queda entre y = 170 y y = 930, que es la mitad superior. La mitad inferior queda libre para tu cara.
+Toda la información queda entre y = 170 y y = 930, en la mitad superior. La franja divisoria está en y = 960. Debajo, el fondo es idéntico en todos los cuadros: pared de laboratorio, repisas a los lados con cilindro, matraz, tubos y termómetro, y una luz suave detrás de tu cabeza.
 
 | Tiempo | Guion | Animación | Sonido |
 |---|---|---|---|
