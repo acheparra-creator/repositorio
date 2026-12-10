@@ -6,7 +6,7 @@
 - `animacion.html`: el código de la animación. Ábrelo en el navegador para verla en bucle.
 - `guion.md`: guion aprobado y fuentes.
 
-La información está entre y = 170 y y = 930, en la mitad superior. La mitad inferior queda libre para tu cara.
+Pantalla dividida, igual que el video de la espuma: la animación va en la mitad superior (y = 170 a 930). En y = 960 hay una línea naranja con una onda de pulso arterial. La mitad inferior es un fondo **fijo**, sin movimiento en los 53 s: degradado azul con ondas de pulso tenues, un monitor con manguito a la izquierda y un corazón con estetoscopio a la derecha. El centro queda libre para tu cara.
 
 | Tiempo | Guion | Animación | Sonido |
 |---|---|---|---|

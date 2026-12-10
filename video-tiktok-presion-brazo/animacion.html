@@ -17,7 +17,7 @@
 const DUR = 53;
 const W = 1080, H = 1920;
 const cv = document.getElementById('c');
-const ctx = cv.getContext('2d');
+let ctx = cv.getContext('2d');
 
 const C = {
   bg1:'#0d2536', bg2:'#15405a',
@@ -149,6 +149,55 @@ function hoja(x,y,w,h,titulo,a=1){
   });
 }
 
+
+// ---------- mitad inferior fija (y ≥ 960): fondo para la persona a cámara ----------
+const SPLIT=960;
+let BOTTOM=null;
+function bottomPanel(){
+  const oc=document.createElement('canvas');oc.width=W;oc.height=H;const b=oc.getContext('2d');
+  const prev=ctx; // dibujamos con las mismas piezas sobre el lienzo auxiliar
+  const g=b.createLinearGradient(0,SPLIT,0,H);g.addColorStop(0,'#2b6f8a');g.addColorStop(1,'#174a61');
+  b.fillStyle=g;b.fillRect(0,SPLIT,W,H-SPLIT);
+  b.strokeStyle='rgba(255,255,255,0.05)';b.lineWidth=2;
+  for(let x=0;x<W;x+=60){b.beginPath();b.moveTo(x,SPLIT);b.lineTo(x,H);b.stroke();}
+  for(let y=SPLIT;y<H;y+=60){b.beginPath();b.moveTo(0,y);b.lineTo(W,y);b.stroke();}
+  // ondas de pulso tenues
+  b.strokeStyle='rgba(255,255,255,0.07)';b.lineWidth=5;
+  for(const [y0,amp] of [[1180,40],[1460,55],[1660,35]]){
+    b.beginPath();for(let x=0;x<=W;x+=4){const ph=(x%270)/270;let v=0;
+      if(ph<0.12)v=Math.sin(ph/0.12*Math.PI/2);else if(ph<0.3)v=1-0.45*(ph-0.12)/0.18;else if(ph<0.36)v=0.55+0.12*Math.sin((ph-0.3)/0.06*Math.PI);else v=0.55*(1-(ph-0.36)/0.64);
+      const y=y0-v*amp; x?b.lineTo(x,y):b.moveTo(x,y);}b.stroke();}
+  // franja inferior
+  b.fillStyle='#0f2c3c';b.fillRect(0,1752,W,H-1752);
+  b.fillStyle='rgba(120,200,225,0.55)';b.fillRect(0,1746,W,6);
+  // objetos a los lados (dejan libre el centro para la cara)
+  ctx=b;
+  withAlpha(0.9,()=>{
+    // izquierda: monitor y manguito
+    monitor(150,1290,0.5,120,null,0,false,0);
+    ctx.fillStyle=C.cuff;rr(60,1420,180,70,16);ctx.fill();ctx.fillStyle='rgba(255,255,255,0.18)';rr(72,1430,156,8,4);ctx.fill();
+    ctx.strokeStyle='#cfd8dc';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(150,1420);ctx.bezierCurveTo(150,1390,175,1370,170,1345);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.75)';rr(40,1494,220,14,7);ctx.fill();
+    // derecha: corazón y estetoscopio
+    corazon(930,1300,0.9,0);
+    ctx.strokeStyle='#e6edf0';ctx.lineWidth=9;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(870,1380);ctx.bezierCurveTo(865,1470,995,1470,990,1380);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(930,1450);ctx.bezierCurveTo(930,1500,990,1520,1005,1480);ctx.stroke();
+    ctx.fillStyle='#cfd8dc';ctx.beginPath();ctx.arc(1008,1472,24,0,7);ctx.fill();ctx.fillStyle='#90a4ae';ctx.beginPath();ctx.arc(1008,1472,14,0,7);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.75)';rr(820,1494,220,14,7);ctx.fill();
+  });
+  ctx=prev;
+  // línea divisoria con onda de presión
+  b.fillStyle=C.accent;b.fillRect(0,SPLIT-3,W,6);
+  b.strokeStyle='rgba(255,255,255,0.9)';b.lineWidth=4;b.lineJoin='round';b.beginPath();
+  for(let x=0;x<=W;x+=3){const ph=(x%180)/180;let v=0;
+    if(ph>0.35&&ph<0.45)v=Math.sin((ph-0.35)/0.1*Math.PI/2);else if(ph>=0.45&&ph<0.6)v=1-0.5*(ph-0.45)/0.15;else if(ph>=0.6&&ph<0.66)v=0.5+0.15*Math.sin((ph-0.6)/0.06*Math.PI);else if(ph>=0.66&&ph<0.85)v=0.5*(1-(ph-0.66)/0.19);
+    const y=SPLIT-10-v*30; x?b.lineTo(x,y):b.moveTo(x,y);}
+  b.stroke();
+  b.fillStyle=C.accent;b.fillRect(0,SPLIT-3,W,6);
+  return oc;
+}
+
 // ---------- escenas (segundos absolutos) ----------
 // 1) 0–4 s: gancho
 function s1(t){
@@ -213,7 +262,7 @@ function s3(t){
     const vR=Math.round(lerp(60,142,ease(seg(t,12.6,14.6)))),vL=Math.round(lerp(60,128,ease(seg(t,12.6,14.4))));
     scaleAt(170,470,kR,()=>monitor(170,470,0.62,t<12.6?null:vR,'derecho',0,false,t));
     scaleAt(910,470,kL,()=>monitor(910,470,0.62,t<12.6?null:vL,'izquierdo',0,false,t));
-    pill('Guías ESH 2023 · NICE',540,905,34,'#fff',seg(t,15.2,15.6));
+    pill('Guías ESH 2023 · NICE',540,890,34,'#fff',seg(t,15.2,15.6));
   });
 }
 // 4) 18–27 s: diferencia pequeña normal; >10–15 se repite
@@ -269,9 +318,9 @@ function s5(t){
       text('sea el derecho o el izquierdo',540,800,44,C.text,800);
     });
     withAlpha(seg(t,33.4,33.8),()=>{
-      ctx.fillStyle='rgba(0,0,0,0.25)';rr(170,855,740,74,37);ctx.fill();
-      text('refleja mejor tu presión real',560,893,38,C.text,800);
-      check(215,890,0.7,C.green);
+      ctx.fillStyle='rgba(0,0,0,0.25)';rr(170,838,740,74,37);ctx.fill();
+      text('refleja mejor tu presión real',560,876,38,C.text,800);
+      check(215,873,0.7,C.green);
     });
   });
 }
@@ -290,8 +339,8 @@ function s6(t){
       ctx.fillStyle=C.red;rr(640,800-420*g*0.85,130,420*g*0.85,24);ctx.fill();
       arrow(860,760,860,lerp(760,400,g),C.red,12);
     });
-    text('más riesgo',705,850,44,C.text,900,'center',seg(t,38.0,38.4));
-    text('cardiovascular',705,900,36,C.soft,800,'center',seg(t,38.1,38.5));
+    text('más riesgo',705,830,44,C.text,900,'center',seg(t,38.0,38.4));
+    text('cardiovascular',705,876,36,C.soft,800,'center',seg(t,38.1,38.5));
   });
   const b=win(t,40.6,45.3);
   withAlpha(b,()=>{
@@ -314,7 +363,7 @@ function s6(t){
       const yy=y+lane*(half(x)-22);ctx.fillStyle='#ff6b6b';ctx.beginPath();ctx.ellipse(x,yy,22,13,0,0,7);ctx.fill();}
     ctx.restore();
     withAlpha(seg(t,42.4,42.8),()=>{arrow(560,805,560,y+half(560)+40,'#fff',8);text('estrechez',560,845,42,C.text,900);});
-    text('menos flujo hacia ese brazo',540,898,34,C.soft,700,'center',seg(t,43.0,43.4));
+    text('menos flujo hacia ese brazo',540,888,34,C.soft,700,'center',seg(t,43.0,43.4));
   });
 }
 // 7) 45–53 s: averigua tu brazo alto; si la diferencia es grande, a tu médico
@@ -343,8 +392,8 @@ function s7(t){
     });
     text('Coméntalo con tu médico',540,760,56,C.accent,900,'center',seg(t,50.2,50.6));
     withAlpha(seg(t,50.8,51.2),()=>{
-      ctx.fillStyle='rgba(0,0,0,0.35)';rr(70,855,940,70,14);ctx.fill();
-      text('Fuentes: Guías ESH 2023 · NICE NG136 · AHA/ACC 2025 · Clark CE et al. Hypertension 2021',540,890,23,C.soft,600);
+      ctx.fillStyle='rgba(0,0,0,0.35)';rr(70,835,940,64,14);ctx.fill();
+      text('Fuentes: Guías ESH 2023 · NICE NG136 · AHA/ACC 2025 · Clark CE et al. Hypertension 2021',540,867,23,C.soft,600);
     });
   });
 }
@@ -352,7 +401,11 @@ function s7(t){
 function render(t){
   ctx.globalAlpha=1;
   background(t);
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,SPLIT);ctx.clip();
   s1(t);s2(t);s3(t);s4(t);s5(t);s6(t);s7(t);
+  ctx.restore();
+  if(!BOTTOM)BOTTOM=bottomPanel();
+  ctx.drawImage(BOTTOM,0,SPLIT-40,W,H-SPLIT+40,0,SPLIT-40,W,H-SPLIT+40);
 }
 window.render=render;window.DUR=DUR;
 if(!/render=1/.test(location.search)){
