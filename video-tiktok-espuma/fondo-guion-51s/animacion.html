@@ -14,7 +14,7 @@
 <script>
 // Fondo vertical 1080x1920. La información vive en la mitad superior (y 170–930).
 // La mitad inferior queda libre para la persona a cámara.
-const DUR = 51;
+const DUR = 53;
 const W = 1080, H = 1920;
 const TOP = 170, MID = 930;   // franja útil
 const cv = document.getElementById('c');
@@ -162,13 +162,51 @@ function thermometer(x,y,h,lvl,s=1){
 // ---------- escenas ----------
 // 1) 0–2 s: gancho
 function s1(t){
-  const a=win(t,0,2.4,0.3);if(a<=0)return;
+  // 0–4 s: gancho. Taza de baño con mucha espuma.
+  const a=win(t,0,4.3,0.3);if(a<=0)return;
   withAlpha(a,()=>{
-    text('¿Tu orina hace espuma?',540,235,62,C.text,900);
-    const fh=lerp(70,150,easeOut(seg(t,0,1.4)));
-    cylinder({cx:470,w:190,top:350,bot:880,surf:640,foamH:fh,mix:1});
-    clock(790,560,105,lerp(0,10,ease(seg(t,0.6,2.0))),null);
-    pill('¿cuánto dura?',790,735,42,C.accent,seg(t,0.8,1.1),'#fff');
+    text('¿Tu orina hace espuma?',540,220,62,C.text,900);
+    const cx=450, rimY=610, rx=250, ry=78;
+    // tanque y tapa levantada
+    ctx.fillStyle='#e9eef1';rr(cx-170,300,340,190,26);ctx.fill();
+    ctx.fillStyle='#d5dde2';rr(cx-185,286,370,30,14);ctx.fill();
+    ctx.fillStyle='#cfd8dc';rr(cx+110,330,46,16,8);ctx.fill();
+    ctx.fillStyle='#f6f8f9';ctx.beginPath();ctx.ellipse(cx,470,rx-20,60,0,Math.PI,0);ctx.lineTo(cx+rx-20,500);ctx.lineTo(cx-rx+20,500);ctx.closePath();ctx.fill();
+    // pedestal
+    ctx.fillStyle='#e3e9ec';ctx.beginPath();ctx.moveTo(cx-rx+10,rimY);ctx.bezierCurveTo(cx-rx+30,rimY+170,cx-120,rimY+190,cx-110,880);
+    ctx.lineTo(cx+110,880);ctx.bezierCurveTo(cx+120,rimY+190,cx+rx-30,rimY+170,cx+rx-10,rimY);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#d0d9de';rr(cx-150,870,300,26,12);ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,0.06)';ctx.beginPath();ctx.moveTo(cx+60,rimY+40);ctx.bezierCurveTo(cx+150,rimY+120,cx+90,rimY+200,cx+100,875);ctx.lineTo(cx+110,880);ctx.bezierCurveTo(cx+120,rimY+190,cx+rx-30,rimY+170,cx+rx-10,rimY);ctx.closePath();ctx.fill();
+    // aro (asiento) y agua
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(cx,rimY,rx,ry,0,0,7);ctx.fill();
+    ctx.fillStyle='#c9d3d8';ctx.beginPath();ctx.ellipse(cx,rimY+4,rx-34,ry-22,0,0,7);ctx.fill();
+    ctx.fillStyle='#f2d36b';ctx.beginPath();ctx.ellipse(cx,rimY+8,rx-48,ry-32,0,0,7);ctx.fill();
+    // espuma que crece y burbujea
+    const g=lerp(0.45,1,easeOut(seg(t,0,1.4)));
+    ctx.save();ctx.beginPath();ctx.ellipse(cx,rimY+6,rx-40,ry-26,0,0,7);ctx.rect(cx-rx,rimY-260,rx*2,266);ctx.clip();
+    const fr=rng(21);
+    for(let i=0;i<230;i++){
+      const u=fr()*2-1, h=fr(), r0=10+fr()*20, ph=fr()*6.28;
+      const xx=cx+u*(rx-45)*Math.sqrt(1-h*0.55);
+      const mound=(1-u*u*0.7)*175*g;
+      const yy=rimY+10-h*mound-h*10+Math.sin(t*4+ph)*2.5;
+      const r=r0*(0.6+0.4*g)*(1+0.06*Math.sin(t*6+ph));
+      if(h>g+0.05)continue;
+      ctx.fillStyle='rgba(255,255,255,0.93)';ctx.beginPath();ctx.arc(xx,yy,r,0,7);ctx.fill();
+      ctx.strokeStyle='rgba(170,200,220,0.85)';ctx.lineWidth=2;ctx.stroke();
+    }
+    ctx.restore();
+    // burbujas que escapan hacia arriba
+    for(let i=0;i<10;i++){
+      const per=1.6, ph=(t+i*0.37)%per/per; if(t<0.4)continue;
+      const bx=cx-150+i*33+Math.sin(t*3+i)*12, by=rimY-150-ph*200, r=8+(i%3)*5;
+      ctx.globalAlpha=a*(1-ph);ctx.strokeStyle='rgba(255,255,255,0.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,r,0,7);ctx.stroke();
+    }
+    ctx.globalAlpha=a;
+    // reloj: ¿cuánto dura?
+    const k=popIn(t,2.0,2.5);
+    if(k>0){scaleAt(850,520,k,()=>clock(850,520,95,lerp(0,10,ease(seg(t,2.3,3.9))),null));}
+    pill('¿cuánto dura?',850,700,42,C.accent,seg(t,2.3,2.6),'#fff');
   });
 }
 // 2) 2–8 s: estudio publicado, 85 muestras de 24 h
@@ -429,7 +467,9 @@ function s7(t){
 function render(t){
   ctx.globalAlpha=1;
   background(t);
-  s1(t);s2(t);s3(t);s4(t);s5(t);s6(t);s7(t);
+  s1(t);
+  const u=t-2; // el resto del guion empieza 2 s después
+  if(t>=3.9){s2(u);s3(u);s4(u);s5(u);s6(u);s7(u);}
 }
 window.render=render;window.DUR=DUR;
 if(!/render=1/.test(location.search)){
