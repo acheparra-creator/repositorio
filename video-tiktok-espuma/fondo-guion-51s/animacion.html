@@ -375,21 +375,34 @@ function s6(t){
 function s7(t){
   const a=win(t,42.0,46.9);
   withAlpha(a,()=>{
-    text('¿En casa, la espuma',540,215,54,C.text,900);
-    text('sigue ahí?',540,280,54,C.text,900);
-    const k=popIn(t,42.2,42.8);
-    scaleAt(420,640,k,()=>{
-      ctx.strokeStyle='#fff';ctx.lineWidth=10;ctx.lineJoin='round';
-      ctx.beginPath();ctx.moveTo(220,600);ctx.lineTo(420,420);ctx.lineTo(620,600);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(260,570);ctx.lineTo(260,870);ctx.lineTo(580,870);ctx.lineTo(580,570);ctx.stroke();
-      // vaso con espuma
-      ctx.save();ctx.beginPath();ctx.moveTo(345,640);ctx.lineTo(370,850);ctx.lineTo(470,850);ctx.lineTo(495,640);ctx.closePath();ctx.clip();
-      ctx.fillStyle=C.urine;ctx.fillRect(330,720,180,140);
-      for(let i=0;i<14;i++){ctx.fillStyle='rgba(255,255,255,0.92)';ctx.beginPath();ctx.arc(352+(i%7)*22,712-Math.floor(i/7)*20+Math.sin(i*3)*4,13,0,7);ctx.fill();}
-      ctx.restore();ctx.strokeStyle=C.glass;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(345,640);ctx.lineTo(370,850);ctx.lineTo(470,850);ctx.lineTo(495,640);ctx.stroke();
-    });
-    const mins=lerp(0,10,ease(seg(t,43.0,45.2)));
-    clock(800,610,105,mins,mins>9.95?'10 min':Math.round(mins)+' min',seg(t,42.6,43.0));
+    text('Pide el examen si…',540,225,58,C.text,900);
+    const rows=[[42.2,'ves espuma que no se va',0],[44.0,'tienes diabetes',1],[44.8,'tienes presión alta',2]];
+    for(const [t0,lab,i] of rows){
+      const y=410+i*180,al=seg(t,t0,t0+0.35),k=popIn(t,t0,t0+0.5);
+      if(al<=0)continue;
+      withAlpha(al,()=>{
+        ctx.fillStyle='rgba(255,255,255,0.10)';rr(110,y-75,860,150,32);ctx.fill();
+        scaleAt(205,y,k,()=>{
+          ctx.fillStyle='rgba(255,255,255,0.12)';ctx.beginPath();ctx.arc(205,y,58,0,7);ctx.fill();
+          if(i===0){ // vaso con espuma
+            ctx.save();ctx.beginPath();ctx.moveTo(175,y-40);ctx.lineTo(185,y+38);ctx.lineTo(225,y+38);ctx.lineTo(235,y-40);ctx.closePath();ctx.clip();
+            ctx.fillStyle=C.urine;ctx.fillRect(170,y-10,70,50);
+            for(let j=0;j<6;j++){ctx.fillStyle='rgba(255,255,255,0.95)';ctx.beginPath();ctx.arc(182+(j%3)*14,y-14-Math.floor(j/3)*12,9,0,7);ctx.fill();}
+            ctx.restore();ctx.strokeStyle=C.glass;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(175,y-40);ctx.lineTo(185,y+38);ctx.lineTo(225,y+38);ctx.lineTo(235,y-40);ctx.stroke();
+          }
+          if(i===1){ // gota de sangre
+            ctx.fillStyle=C.red;ctx.beginPath();ctx.moveTo(205,y-42);ctx.bezierCurveTo(225,y-15,240,y+2,240,y+15);ctx.arc(205,y+15,35,0,Math.PI);ctx.bezierCurveTo(170,y+2,185,y-15,205,y-42);ctx.fill();
+            text('Glu',205,y+14,22,'#fff',900);
+          }
+          if(i===2){ // manómetro
+            ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.beginPath();ctx.arc(205,y+15,36,Math.PI,0);ctx.stroke();
+            ctx.strokeStyle=C.red;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(205,y+15);ctx.lineTo(205+Math.cos(-0.6)*30,y+15+Math.sin(-0.6)*30);ctx.stroke();
+            ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(205,y+15,7,0,7);ctx.fill();
+          }
+        });
+        text(lab,295,y,46,C.text,800,'left');
+      });
+    }
   });
   const b=win(t,46.6,60,0.35);
   withAlpha(b,()=>{

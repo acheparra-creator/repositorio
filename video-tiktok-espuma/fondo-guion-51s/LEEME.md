@@ -7,7 +7,7 @@ Toda la información queda entre y = 170 y y = 930, que es la mitad superior. La
 
 | Tiempo | Guion | Animación |
 |---|---|---|
-| 0–2 s | ¿Tu orina hace espuma? Lo que importa es cuánto dura. | Cilindro con espuma, reloj que avanza, "¿cuánto dura?" |
+| 0–2 s | ¿Tu orina hace espuma? Fíjate también en cuánto dura. | Cilindro con espuma, reloj que avanza, "¿cuánto dura?" |
 | 2–8 s | Lo medimos en un estudio que acabamos de publicar, con 85 muestras de orina de 24 horas. | Tarjeta del artículo con la cita y "recién publicado"; después, un frasco de 24 h y un contador hasta 85 |
 | 8–11 s | En el laboratorio, en condiciones muy controladas, | "En el laboratorio", "método Ross-Miles modificado", tres controles: temperatura, altura y tiempo |
 | 11–14 s | calentamos la orina a unos 40 grados, | Matraz con vapor; termómetro que sube a ≈ 40 °C |
@@ -16,7 +16,7 @@ Toda la información queda entre y = 170 y y = 930, que es la mitad superior. La
 | 22–29 s | La espuma que seguía ahí a los 10 minutos fue la que más se relacionó con la proteína. | Espuma de 10 min ↔ tubo de proteína; barras "al momento" frente a "a los 10 minutos" |
 | 29–33 s | Las orinas con mucha proteína hicieron la mayor espuma. | Cuatro cilindros, de poca a mucha proteína, con espuma creciente |
 | 33–42 s | Es un estudio de laboratorio y observacional: vimos que la espuma y la proteína van de la mano, pero la espuma no sustituye al examen. | "Van de la mano" (espuma unida a proteína); después, cilindro ≠ tubo de laboratorio, "no sustituye al examen" |
-| 42–51 s | Si en tu casa ves que la espuma sigue ahí después de 10 minutos, pide un examen de orina que mida las proteínas. | Casa con vaso de espuma y reloj a 10 min; después, la hoja "Examen de orina: Proteínas ✓" y la cita al pie |
+| 42–51 s | Si ves espuma que no se va, o si tienes diabetes o presión alta, pide un examen de orina que mida las proteínas. | "Pide el examen si…" con tres renglones: espuma que no se va, diabetes, presión alta; después, la hoja "Examen de orina: Proteínas ✓" y la cita al pie |
 
 ## De dónde salen los datos de las gráficas
 
