@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { exigirRol } from "@/lib/auth";
 import { comoUsuario } from "@/lib/db";
 import { hora } from "@/lib/formato";
@@ -30,7 +31,10 @@ export default async function Caseta() {
     <div className="min-h-dvh bg-caseta-bg text-caseta-text">
       <header className="flex items-center justify-between px-5 py-3">
         <p className="text-[22px] font-bold">Caseta</p>
-        <form action={salir}><button className="btn text-caseta-text-muted">Salir</button></form>
+        <div className="flex items-center gap-2">
+          <Link href="/reportes/nuevo" className="btn text-caseta-text-muted" data-testid="caseta-reportar">Reportar algo</Link>
+          <form action={salir}><button className="btn text-caseta-text-muted">Salir</button></form>
+        </div>
       </header>
       {/* Fuera de los contenedores con espaciado: la alarma debe cubrir toda la pantalla. */}
       <div className="mx-auto max-w-[1100px] px-5"><AlarmaCaseta /></div>

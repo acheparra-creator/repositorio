@@ -21,6 +21,9 @@ export default async function Inicio() {
        where a.publicado_el > now() - interval '60 days'
          and not exists (select 1 from lecturas_aviso l where l.aviso_id = a.id and l.perfil_id = auth.uid())
        order by a.importante desc, a.publicado_el desc`)).rows,
+    reportes: u.rol === "admin" || u.rol === "comite"
+      ? (await db.query<{ n: number }>("select count(*)::int n from tickets where estado = 'abierto'")).rows[0].n
+      : 0,
   }));
   const saldo = d.saldo;
   const urgente = d.sinLeer.find((a) => a.importante);
@@ -49,6 +52,8 @@ export default async function Inicio() {
                 Avisos{d.sinLeer.length > 0 && <span className="badge bg-accent text-on-accent">{d.sinLeer.length}</span>}
               </Link>
               <Link href="/reservas" className="btn btn-secondary">Reservar</Link>
+              <Link href="/reportes" className="btn btn-secondary" data-testid="ir-reportes">Reportes</Link>
+              <Link href="/mi-casa" className="btn btn-secondary" data-testid="ir-mi-casa">Mi casa</Link>
             </div>
             <Link href="/cuenta" className="card flex items-center justify-between gap-3" data-testid="resumen-cuenta">
               <span className="font-bold">Estado de cuenta</span>
@@ -59,7 +64,12 @@ export default async function Inicio() {
           </>
         )}
         {(u.rol === "admin" || u.rol === "comite") && (
-          <Link href="/finanzas" className="btn btn-secondary w-full">Finanzas: comprobantes, cuotas y gastos</Link>
+          <>
+            <Link href="/reportes" className="btn btn-secondary w-full" data-testid="ir-reportes-staff">
+              Reportes de vecinos{d.reportes > 0 && <span className="badge bg-warning-soft text-warning">{d.reportes} pendientes</span>}
+            </Link>
+            <Link href="/finanzas" className="btn btn-secondary w-full">Finanzas: comprobantes, cuotas y gastos</Link>
+          </>
         )}
         {u.rol === "admin" && (
           <Link href="/admin" className="btn btn-secondary w-full">Administración: dar de alta residentes</Link>
@@ -69,6 +79,7 @@ export default async function Inicio() {
           <div className="grid grid-cols-2 gap-3">
             <Link href="/avisos" className="btn btn-secondary">Avisos</Link>
             <Link href="/reservas" className="btn btn-secondary">Reservas</Link>
+            {u.rol !== "admin" && u.rol !== "comite" && <Link href="/reportes" className="btn btn-secondary col-span-2">Reportes</Link>}
           </div>
         )}
       </main>

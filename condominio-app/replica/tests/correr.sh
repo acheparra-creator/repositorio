@@ -4,7 +4,7 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 fallas=0
-for t in seguridad finanzas comunidad; do
+for t in seguridad finanzas comunidad reportes; do
   db="prueba_${t}_$$"
   createdb "$db" || exit 1
   cat auth_stub.sql ../schema.sql | psql -q -v ON_ERROR_STOP=1 -d "$db" >/dev/null 2>&1 || { echo "$t: el esquema no cargó"; dropdb "$db"; exit 1; }

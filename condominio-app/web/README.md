@@ -45,11 +45,12 @@ set -a; . ./.env.local; set +a
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) PUSH_CERT=/tmp/push.crt PUSH_KEY=/tmp/push.key node e2e/seguridad.mjs
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) node e2e/pagos.mjs
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) PUSH_CERT=/tmp/push.crt PUSH_KEY=/tmp/push.key node e2e/comunidad.mjs
+./scripts/db-reset.sh && NODE_PATH=$(npm root -g) PUSH_CERT=/tmp/push.crt PUSH_KEY=/tmp/push.key node e2e/reportes.mjs
 # entrada por correo: servidor con DEV_LOGIN=0 SUPABASE_URL=http://localhost:3998 SUPABASE_ANON_KEY=anon-prueba SUPABASE_SERVICE_ROLE_KEY=service-prueba
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) node e2e/entrada.mjs
 ```
 
-Y las de la base (seguridad, finanzas, avisos y reservas): `PGHOST=localhost PGUSER=postgres ../replica/tests/correr.sh`.
+Y las de la base (seguridad, finanzas, avisos y reservas, reportes y familia): `PGHOST=localhost PGUSER=postgres ../replica/tests/correr.sh`.
 
 ## Pendiente antes de usarla de verdad
 

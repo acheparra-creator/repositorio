@@ -23,5 +23,5 @@ psql -d condo_fin < finanzas_test.sql   # cada línea dice OK o FALLA
 ## Todas de una vez
 
 ```bash
-PGHOST=localhost PGUSER=postgres PGPASSWORD=... ./correr.sh   # seguridad, finanzas, avisos y reservas
+PGHOST=localhost PGUSER=postgres PGPASSWORD=... ./correr.sh   # seguridad, finanzas, avisos y reservas, reportes y familia
 ```

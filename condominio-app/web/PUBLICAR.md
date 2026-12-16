@@ -20,8 +20,9 @@ llaves de avisos generadas; ahí vas a ir juntando lo que falta.
 2. Copia todo el contenido de `replica/schema.sql`, pégalo y pulsa **Run**. Debe decir *Success*.
 3. Nueva query con `replica/produccion-inicial.sql` (las 61 casas) → **Run**.
 4. **Si ya habías cargado una versión anterior** de `schema.sql`, no la vuelvas a pegar: corre
-   las migraciones en orden: `replica/migraciones/001-entrada-y-pagos.sql` y después
-   `002-avisos-y-reservas.sql`. Agregan lo nuevo sin borrar nada, y repetirlas no hace daño.
+   las migraciones en orden: `replica/migraciones/001-entrada-y-pagos.sql`,
+   `002-avisos-y-reservas.sql` y `003-reportes-y-familiares.sql`. Agregan lo nuevo sin borrar
+   datos, y repetirlas no hace daño.
 5. Después, en la app: **Finanzas → Ajustes** para poner la cuota, el banco y la CLABE, y
    **Reservas → Áreas** para dar de alta el salón, el asador, etc.
 

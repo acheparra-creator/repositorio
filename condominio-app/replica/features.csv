@@ -23,7 +23,7 @@ Notificaciones push o por email,comunicación,should,yes,yes,
 Reserva de áreas comunes,reservas,must,yes,yes,
 Calendario único de reservas,reservas,should,no,yes,pedido en roadmap
 Bloquear reservas a morosos,reservas,could,unknown,yes,
-Tickets con fotos,tickets,must,yes,no,
+Tickets con fotos,tickets,must,yes,yes,hasta 3 fotos por envío reducidas en el teléfono; conversación con la administración
 Tickets con video,tickets,could,no,no,queja en Google Play
 Encuestas y votaciones (1 voto por unidad),comunicación,should,yes,no,
 Registro de visitas con QR,accesos,must,yes,yes,prioridad del condominio; un uso; máx 24 h
@@ -44,5 +44,5 @@ Botón de pánico con alarma en caseta (Realtime),seguridad,must,no,yes,pedido d
 Aviso de pánico a vecinos por push,seguridad,must,no,yes,sin garantía de entrega en iPhone con PWA
 Botón directo al 911,seguridad,must,no,yes,
 Cierre de alerta como atendida o falsa con historial,seguridad,must,no,yes,
-Titular da de alta familiares y encargados,unidades,must,unknown,no,padrón con varias personas por unidad
+Titular da de alta familiares y encargados,unidades,must,unknown,yes,padrón con varias personas por unidad
 Una persona con varias unidades,unidades,must,unknown,yes,7 y 8; 12 y 13; 29 y 30; 32 y 33
