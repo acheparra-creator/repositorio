@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema de diseño · App del condominio</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); font-size: var(--text-base); line-height: var(--leading-base); color: var(--color-text); background: var(--color-surface); }
+  h1 { font-size: var(--text-xl); line-height: var(--leading-xl); margin: 0 0 var(--space-2); }
+  h2 { font-size: var(--text-lg); line-height: var(--leading-lg); margin: var(--space-7) 0 var(--space-4); }
+  .muted { color: var(--color-text-muted); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-5); }
+  .card { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-5); }
+  .btn { font: inherit; font-weight: 600; min-height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-md); border: 2px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2); }
+  .btn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  .btn-lg { min-height: 56px; }
+  .btn-primary { background: var(--color-accent); color: var(--color-on-accent); }
+  .btn-secondary { background: var(--color-bg); color: var(--color-text); border-color: var(--color-border-input); }
+  .btn-ghost { background: transparent; color: var(--color-accent); }
+  .btn-danger { background: var(--color-danger); color: var(--color-on-danger); }
+  .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+  .spin { width: 18px; height: 18px; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+  label { display: block; font-weight: 600; margin-bottom: var(--space-1); }
+  .field input { font: inherit; width: 100%; height: 52px; padding: 0 var(--space-3); border: 1.5px solid var(--color-border-input); border-radius: var(--radius-md); background: var(--color-bg); color: var(--color-text); }
+  .field input:focus { outline: 3px solid var(--color-focus); outline-offset: 1px; }
+  .field.error input { border-color: var(--color-danger); }
+  .err { color: var(--color-danger); font-size: var(--text-sm); margin-top: var(--space-1); display: flex; gap: 6px; align-items: center; }
+  .days { display: flex; gap: var(--space-2); }
+  .day { width: 48px; height: 48px; border-radius: var(--radius-md); border: 1.5px solid var(--color-border-input); background: var(--color-bg); font: inherit; font-weight: 700; color: var(--color-text); }
+  .day[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
+  .badge { display: inline-flex; gap: 6px; align-items: center; padding: 4px 12px; border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 700; }
+  .b-pend { background: var(--color-warning-soft); color: var(--color-warning); }
+  .b-ok { background: var(--color-success-soft); color: var(--color-success); }
+  .b-no { background: var(--color-danger-soft); color: var(--color-danger); }
+  .b-vig { background: var(--color-accent-soft); color: var(--color-accent); }
+  .b-off { background: var(--color-surface); color: var(--color-text-muted); }
+  .qr { width: 240px; height: 240px; background: #fff; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+  .qr svg { width: 100%; height: 100%; }
+  .phone { width: 360px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 28px; overflow: hidden; box-shadow: var(--shadow-pop); }
+  .phone .top { padding: var(--space-5); }
+  .tabbar { display: flex; border-top: 1px solid var(--color-border); height: 64px; }
+  .tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: var(--text-sm); color: var(--color-text-muted); text-decoration: none; }
+  .tabbar a.on { color: var(--color-accent); font-weight: 700; }
+  .panic { width: 160px; height: 160px; border-radius: 50%; background: var(--color-danger); color: var(--color-on-danger); border: none; font: inherit; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin: var(--space-4) auto; box-shadow: 0 0 0 10px var(--color-danger-soft); position: relative; }
+  .panic small { font-size: var(--text-sm); font-weight: 600; line-height: 18px; padding: 0 18px; }
+  .ring { position: absolute; inset: -10px; border-radius: 50%; background: conic-gradient(var(--color-danger) 0 62%, transparent 62% 100%); mask: radial-gradient(circle, transparent 84px, #000 85px); }
+  .tablet { width: 100%; max-width: 720px; padding: var(--space-5); height: 420px; border-radius: 24px; overflow: hidden; box-shadow: var(--shadow-pop); color: var(--color-on-caseta); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--space-3); }
+  .v-ok { background: var(--color-caseta-ok); }
+  .v-no { background: var(--color-caseta-no); }
+  .v-alert { background: var(--color-caseta-alerta); }
+  .caseta-word { font-size: clamp(40px, 7vw, var(--text-caseta)); overflow-wrap: anywhere; line-height: var(--leading-caseta); font-weight: var(--weight-caseta); letter-spacing: .02em; }
+  .caseta-sub { font-size: var(--text-xl); line-height: var(--leading-xl); font-weight: 700; }
+  .photo { width: 120px; height: 120px; border-radius: var(--radius-lg); background: rgba(255,255,255,.2); border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: var(--text-sm); }
+  .cbtn { font: inherit; font-weight: 800; font-size: var(--text-lg); min-height: 64px; padding: 0 var(--space-6); border-radius: var(--radius-md); border: 3px solid #fff; background: transparent; color: #fff; }
+  .cbtn.solid { background: #fff; color: #7a1009; }
+  .log { background: var(--color-caseta-bg); color: var(--color-caseta-text); border-radius: 24px; padding: var(--space-5); max-width: 720px; }
+  .log table { width: 100%; border-collapse: collapse; }
+  .log td, .log th { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--color-caseta-surface); }
+  .log th { color: var(--color-caseta-text-muted); font-weight: 600; font-size: var(--text-sm); }
+  .tag-ok { color: #7ee2a8; font-weight: 700; } .tag-no { color: #ff9b93; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sistema de diseño</h1>
+  <p class="muted">Muestra de los componentes con los tokens. Diseño propio; datos ficticios. El QR es ilustrativo, no se puede escanear.</p>
+
+  <h2>Botones</h2>
+  <div class="row">
+    <button class="btn btn-primary btn-lg">Crear pase</button>
+    <button class="btn btn-secondary">Ver bitácora</button>
+    <button class="btn btn-ghost">Cancelar</button>
+    <button class="btn btn-danger">Revocar pase</button>
+    <button class="btn btn-primary" aria-disabled="true">Deshabilitado</button>
+    <button class="btn btn-primary"><span class="spin" aria-hidden="true"></span>Enviando…</button>
+  </div>
+
+  <h2>Formularios</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="field"><label for="n">Nombre del visitante</label><input id="n" value="Laura Gómez"></div>
+      <div class="field error" style="margin-top:16px"><label for="h">Hora de salida</label><input id="h" value="07:00" aria-describedby="he"><div class="err" id="he">✕ Debe ser después de la hora de entrada</div></div>
+    </div>
+    <div class="card">
+      <label id="dl">Días que viene</label>
+      <div class="days" role="group" aria-labelledby="dl">
+        <button class="day" aria-pressed="true" aria-label="lunes">L</button><button class="day" aria-pressed="false" aria-label="martes">M</button><button class="day" aria-pressed="false" aria-label="miércoles">M</button><button class="day" aria-pressed="true" aria-label="jueves">J</button><button class="day" aria-pressed="false" aria-label="viernes">V</button><button class="day" aria-pressed="false" aria-label="sábado">S</button><button class="day" aria-pressed="false" aria-label="domingo">D</button>
+      </div>
+      <p class="muted" style="margin-bottom:0">Lunes y jueves, de 8:00 a 15:00</p>
+    </div>
+  </div>
+
+  <h2>Insignias de estado</h2>
+  <div class="row">
+    <span class="badge b-pend">◷ Pendiente</span><span class="badge b-ok">✓ Permitido</span><span class="badge b-no">✕ Rechazado</span><span class="badge b-vig">● Vigente</span><span class="badge b-off">— Vencido</span>
+  </div>
+
+  <h2>Residente (celular)</h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="phone">
+      <div class="top">
+        <p class="muted" style="margin:0">Casa 23</p>
+        <h1 style="font-size:var(--text-lg)">Buenas tardes</h1>
+        <div class="card" style="background:var(--color-success-soft);border-color:transparent;box-shadow:none"><strong>Estás al corriente</strong><br><span class="muted">Próxima cuota: 10 de enero</span></div>
+        <button class="panic" aria-label="Botón de pánico. Mantén presionado tres segundos para pedir ayuda"><span style="font-size:28px">SOS</span><small>Mantén 3 segundos</small></button>
+        <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center">Crear pase de visita</button>
+      </div>
+      <nav class="tabbar"><a class="on" href="#">⌂<span>Inicio</span></a><a href="#">▦<span>Pases</span></a><a href="#">$<span>Pagos</span></a><a href="#">≡<span>Más</span></a></nav>
+    </div>
+
+    <div class="phone">
+      <div class="top" style="text-align:center">
+        <p class="muted" style="margin:0">Pase de visita</p>
+        <h1 style="font-size:var(--text-lg)">Laura Gómez</h1>
+        <div class="qr" style="margin:0 auto" role="img" aria-label="Código QR del pase de Laura Gómez, válido hoy hasta las 22:00">
+          <svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#111" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 14h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM8 0h1v1H8zm2 0h2v2h-2zm-2 2h1v2H8zm3 1h1v3h-1zM9 5h1v3H9zm-1 3h1v1H8zm4-1h1v2h-1zM0 8h2v1H0zm3 0h3v1H3zM7 9h2v1H7zm3 0h3v2h-3zm4-1h2v2h-2zm3 0h1v1h-1zm2 0h2v2h-2zM1 10h1v2H1zm3 0h2v1H4zm12 1h1v2h-1zm3 1h2v1h-2zM8 11h1v3H8zm2 2h2v1h-2zm3-1h2v2h-2zM2 12h3v1H2zm8 3h1v2h-1zm2 0h3v1h-3zm4 1h2v2h-2zm3-1h2v2h-2zM8 16h1v1H8zm4 1h2v2h-2zm-3 1h2v3H9zm6 1h1v2h-1zm2 0h4v1h-4zm-5 2h2v1h-2zm6 0h3v1h-3z"/></svg>
+        </div>
+        <p style="margin:12px 0 4px"><span class="badge b-vig">● Vigente</span></p>
+        <p class="muted" style="margin:0 0 16px">Hoy, 18:00 a 22:00 · un solo uso</p>
+        <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center">Enviar por WhatsApp</button>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;color:var(--color-danger)">Revocar pase</button>
+      </div>
+    </div>
+  </div>
+
+  <h2>Caseta (tableta)</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr))">
+    <div class="tablet v-ok" role="status">
+      <div style="font-size:72px;line-height:1">✓</div>
+      <div class="caseta-word">ADELANTE</div>
+      <div class="photo">foto</div>
+      <div class="caseta-sub">José Ramírez · Jardinería</div>
+      <div style="font-size:var(--text-lg)">Casa 14 · Pase de trabajador</div>
+    </div>
+    <div class="tablet v-no" role="alert">
+      <div style="font-size:72px;line-height:1">✕</div>
+      <div class="caseta-word">NO PASA</div>
+      <div class="caseta-sub">Hoy no le toca</div>
+      <div style="font-size:var(--text-lg)">Pase de Marta Ruiz · Casa 31 · solo lunes y jueves</div>
+    </div>
+    <div class="tablet v-alert" role="alert" style="grid-column:1/-1;max-width:none">
+      <div class="caseta-word">⚠ ALERTA · CASA 37</div>
+      <div class="caseta-sub">Intruso · activada 21:42</div>
+      <div class="row" style="justify-content:center;margin-top:8px">
+        <button class="cbtn solid">Voy en camino</button><button class="cbtn">Atendida</button><button class="cbtn">Falsa alarma</button>
+      </div>
+    </div>
+  </div>
+
+  <h2>Bitácora (caseta)</h2>
+  <div class="log">
+    <table>
+      <thead><tr><th>Hora</th><th>Nombre</th><th>Casa</th><th>Método</th><th>Resultado</th></tr></thead>
+      <tbody>
+        <tr><td>21:05</td><td>Laura Gómez</td><td>23</td><td>QR</td><td class="tag-ok">✓ Permitido</td></tr>
+        <tr><td>20:51</td><td>Desconocido</td><td>—</td><td>QR</td><td class="tag-no">✕ QR inválido</td></tr>
+        <tr><td>19:30</td><td>Gas (pipa)</td><td>9</td><td>Manual</td><td class="tag-ok">✓ Permitido</td></tr>
+        <tr><td>08:02</td><td>Marta Ruiz</td><td>31</td><td>QR</td><td class="tag-no">✕ Hoy no le toca</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
