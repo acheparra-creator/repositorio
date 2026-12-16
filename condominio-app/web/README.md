@@ -1,12 +1,15 @@
-# App del condominio — primera parte
+# App del condominio
 
-Pases de visita con QR, escaneo en caseta y alta de residentes.
+Seguridad primero: pases con QR para visitas y trabajadores, caseta, botón de pánico y alta de residentes.
 Plan completo en `../replica/` (recon, arquitectura, esquema, diseño).
 
 ## Qué funciona
 
 - **Residente:** crea un pase de visita (un uso, máximo un día), lo comparte por WhatsApp o lo descarga, ve sus pases, revoca, y genera un QR nuevo que invalida el anterior.
 - **Caseta:** escanea con la cámara de la tableta o desde una foto; veredicto a pantalla completa (ADELANTE / NO PASA y motivo) con sonido; bitácora del día con intentos rechazados.
+- **Trabajadores:** pase recurrente con días, horario, fecha de fin y **foto obligatoria** (se reduce en el teléfono). La caseta ve la foto al escanear; otra casa no puede verla.
+- **Entrada sin QR:** la caseta registra gas, paquetería o policía con nombre, casa y placa.
+- **Botón de pánico:** mantener 3 s (o doble toque / Enter), 10 s para cancelar, botón al 911, tipo opcional después de enviar, "fue un error". La caseta ve una alarma a pantalla completa con sirena al instante (LISTEN/NOTIFY + Server-Sent Events, con consulta de respaldo cada 5 s); toma la alerta ("voy en camino") y la cierra como atendida o falsa. Los vecinos ven el aviso en su inicio y reciben push si lo activaron.
 - **Administración:** da de alta residentes, guardias y comité; una casa solo tiene un titular.
 
 Todas las reglas viven en la base (Row Level Security y funciones SQL), no solo en la pantalla.
@@ -27,8 +30,12 @@ Abre http://localhost:3000/entrar y elige un usuario de prueba.
 ## Pruebas
 
 ```bash
-npm run build && PORT=3100 npm start &
-NODE_PATH=$(npm root -g) BASE=http://localhost:3100 node e2e/primera-parte.mjs
+# certificado de prueba para el receptor push falso (web-push siempre usa HTTPS)
+openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/push.key -out /tmp/push.crt -days 2 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost"
+npm run build && PORT=3100 NODE_EXTRA_CA_CERTS=/tmp/push.crt npm start &
+set -a; . ./.env.local; set +a
+./scripts/db-reset.sh && NODE_PATH=$(npm root -g) node e2e/primera-parte.mjs
+./scripts/db-reset.sh && NODE_PATH=$(npm root -g) PUSH_CERT=/tmp/push.crt PUSH_KEY=/tmp/push.key node e2e/seguridad.mjs
 ```
 
 Y las de seguridad del esquema en `../replica/tests/`.
@@ -38,4 +45,7 @@ Y las de seguridad del esquema en `../replica/tests/`.
 - **Inicio de sesión real.** Hoy solo existe la entrada de prueba (`DEV_LOGIN=1`). Falta el enlace por correo o SMS con Supabase Auth.
 - **Proyecto de Supabase.** Cargar `../replica/schema.sql`, poner `DATABASE_URL`, `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`. La invitación por correo (`/auth/v1/invite`) está escrita pero no probada contra Supabase.
 - **Cámara en la tableta real.** El escaneo se probó leyendo la imagen del QR; el flujo de video en vivo usa el mismo lector pero no se probó con una cámara física.
-- Pases de trabajador con foto, botón de pánico, entradas manuales, aviso de privacidad.
+- **Push en teléfonos reales.** Probado que el servidor envía el aviso cifrado; no probado que Android/iPhone lo muestren. En iPhone solo funciona con la app agregada a la pantalla de inicio (iOS 16.4+), y el sistema puede retrasarlo. Por eso la alarma principal es la tableta de caseta.
+- **Sonido en caseta.** El navegador exige un toque antes de permitir sonido: al empezar el turno el guardia toca "activar el sonido de alarmas". La tableta debe quedarse con la app abierta, sin bloqueo de pantalla y con cargador.
+- **En Supabase**, usar la conexión directa (puerto 5432), no el pooler: las alertas en vivo usan LISTEN/NOTIFY.
+- Aviso de privacidad (fotos de trabajadores y bitácora son datos personales) y plazo de conservación.

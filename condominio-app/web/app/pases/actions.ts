@@ -87,3 +87,61 @@ export async function revocarPase(f: FormData) {
   );
   revalidatePath("/pases");
 }
+
+export type ResultadoTrabajador =
+  | { ok: true; id: string; nombre: string; casa: string; desde: string; hasta: string; qr: string; horario: string }
+  | { ok: false; error: string }
+  | null;
+
+const DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+const MOTIVOS = ["limpieza", "jardinería", "obra", "mantenimiento", "cuidado de personas", "otro"];
+
+function tipoImagen(b: Buffer): "image/jpeg" | "image/png" | null {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  return null;
+}
+
+export async function crearPaseTrabajador(_: ResultadoTrabajador, f: FormData): Promise<ResultadoTrabajador> {
+  const u = await usuarioActual();
+  const unidad = String(f.get("unidad") ?? "");
+  const nombre = String(f.get("nombre") ?? "").trim();
+  const motivo = String(f.get("motivo") ?? "");
+  const dias = f.getAll("dias").map(Number).filter((d) => d >= 1 && d <= 7);
+  const desde = String(f.get("hora_inicio") ?? "");
+  const hasta = String(f.get("hora_fin") ?? "");
+  const vence = String(f.get("vence") ?? "");
+  const foto = f.get("foto");
+  if (nombre.length < 2) return { ok: false, error: "Escribe el nombre del trabajador." };
+  if (!MOTIVOS.includes(motivo)) return { ok: false, error: "Elige a qué viene." };
+  if (!dias.length) return { ok: false, error: "Elige al menos un día." };
+  if (!HHMM.test(desde) || !HHMM.test(hasta) || hasta <= desde) return { ok: false, error: "Revisa el horario: la salida debe ser después de la entrada." };
+  if (!FECHA.test(vence)) return { ok: false, error: "Elige hasta cuándo vale el pase." };
+  if (!(foto instanceof File) || foto.size === 0) return { ok: false, error: "La foto es obligatoria: la caseta la ve al escanear." };
+  if (foto.size > 200 * 1024) return { ok: false, error: "La foto es muy pesada. Intenta de nuevo." };
+  const bytes = Buffer.from(await foto.arrayBuffer());
+  const tipo = tipoImagen(bytes);
+  if (!tipo) return { ok: false, error: "La foto debe ser JPG o PNG." };
+  if (!u.unidades.some((x) => x.id === unidad)) return { ok: false, error: "Elige tu casa." };
+  try {
+    return await comoUsuario(u.id, async (db) => {
+      const r = await db.query<{ token: string }>(
+        `select crear_pase($1, 'recurrente', $2, $3, now(),
+           ($4::date + time '23:59:59') at time zone 'America/Mexico_City',
+           $5::int[], $6::time, $7::time, $8, null, $9) as token`,
+        [unidad, nombre, motivo, vence, dias, desde, hasta, bytes, tipo],
+      );
+      const p = (await db.query(
+        `select p.id, p.valido_desde, p.valido_hasta, un.numero from pases p join unidades un on un.id = p.unidad_id
+         where p.creado_por = $1 order by p.created_at desc limit 1`, [u.id])).rows[0];
+      revalidatePath("/pases");
+      const ds = [...dias].sort().map((d) => DIAS[d - 1]).join(", ");
+      return {
+        ok: true, id: p.id, nombre, casa: p.numero, desde: fechaHora(p.valido_desde), hasta: fechaHora(p.valido_hasta),
+        horario: `${ds}, de ${desde} a ${hasta}`, qr: await imagenQr(r.rows[0].token),
+      };
+    });
+  } catch (e) {
+    return { ok: false, error: mensajeError(e) };
+  }
+}

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import jsQR from "jsqr";
 import { validarPase, type Veredicto } from "./actions";
 
-const SEGUNDOS_VEREDICTO = 5;
+const SEGUNDOS_VEREDICTO = 6;
 
 function leerQr(img: CanvasImageSource, w: number, h: number, canvas: HTMLCanvasElement) {
   canvas.width = w;
@@ -80,7 +80,7 @@ export function Escaner() {
     const escala = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
     const t = leerQr(bmp, Math.round(bmp.width * escala), Math.round(bmp.height * escala), canvas.current!);
     if (t) procesar(t);
-    else setVeredicto({ permitido: false, motivo: "No se encontró un QR en la foto", nombre: null, unidad: null, tipo: null });
+    else setVeredicto({ permitido: false, motivo: "No se encontró un QR en la foto", nombre: null, unidad: null, tipo: null, pase_id: null, tiene_foto: false });
   }
 
   return (
@@ -111,6 +111,11 @@ export function Escaner() {
           <div aria-hidden className="text-[96px] leading-none">{veredicto.permitido ? "✓" : "✕"}</div>
           <p className="text-[clamp(40px,9vw,64px)] font-extrabold leading-tight">{veredicto.permitido ? "ADELANTE" : "NO PASA"}</p>
           {!veredicto.permitido && <p className="text-[28px] font-bold">{veredicto.motivo}</p>}
+          {veredicto.tiene_foto && veredicto.pase_id && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/api/pases/${veredicto.pase_id}/foto`} alt={`Foto de ${veredicto.nombre}`} data-testid="foto-trabajador"
+              className="size-60 rounded-[20px] border-4 border-white object-cover" />
+          )}
           {veredicto.nombre && (
             <p className="text-[28px] font-bold">{veredicto.nombre}{veredicto.unidad ? ` · Casa ${veredicto.unidad}` : ""}</p>
           )}

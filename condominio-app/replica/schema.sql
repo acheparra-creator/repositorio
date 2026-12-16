@@ -214,7 +214,8 @@ create table pases (
   tipo text not null check (tipo in ('unico','recurrente')),
   nombre_visitante text not null,
   motivo text,                            -- visita, limpieza, jardinería, obra...
-  foto_path text,
+  foto bytea,                             -- JPEG/PNG reducido en el teléfono (< 200 KB)
+  foto_tipo text check (foto_tipo in ('image/jpeg','image/png')),
   placa text,
   token_hash bytea not null unique,
   valido_desde timestamptz not null,
@@ -227,7 +228,8 @@ create table pases (
   revocado_el timestamptz,
   created_at timestamptz not null default now(),
   check (valido_hasta > valido_desde),
-  check (tipo = 'unico' or (foto_path is not null and dias_semana is not null
+  check (octet_length(foto) <= 204800),
+  check (tipo = 'unico' or (foto is not null and dias_semana is not null
                             and hora_inicio is not null and hora_fin is not null)),
   check (tipo = 'recurrente' or usos_max is not null)
 );
@@ -316,7 +318,8 @@ create function crear_pase(
   p_unidad uuid, p_tipo text, p_nombre text, p_motivo text,
   p_desde timestamptz, p_hasta timestamptz,
   p_dias int[] default null, p_hora_inicio time default null,
-  p_hora_fin time default null, p_foto text default null, p_placa text default null
+  p_hora_fin time default null, p_foto bytea default null, p_placa text default null,
+  p_foto_tipo text default null
 ) returns text
 language plpgsql security definer set search_path = public, extensions as $$
 declare
@@ -330,10 +333,13 @@ begin
   if p_tipo = 'unico' and p_hasta - p_desde > interval '24 hours' then
     raise exception 'un pase de visita dura máximo 24 horas';
   end if;
+  if p_tipo = 'recurrente' and p_hasta - p_desde > interval '366 days' then
+    raise exception 'un pase de trabajador dura máximo un año';
+  end if;
   insert into pases (unidad_id, creado_por, tipo, nombre_visitante, motivo,
-                     foto_path, placa, token_hash, valido_desde, valido_hasta,
+                     foto, foto_tipo, placa, token_hash, valido_desde, valido_hasta,
                      dias_semana, hora_inicio, hora_fin, usos_max)
-  values (p_unidad, auth.uid(), p_tipo, p_nombre, p_motivo, p_foto, p_placa,
+  values (p_unidad, auth.uid(), p_tipo, p_nombre, p_motivo, p_foto, p_foto_tipo, p_placa,
           digest(v_token, 'sha256'), p_desde, p_hasta, p_dias,
           p_hora_inicio, p_hora_fin, case when p_tipo = 'unico' then 1 end);
   return v_token;
@@ -342,7 +348,7 @@ end $$;
 -- El guardia escanea: valida, registra el acceso y devuelve a quién dejar pasar.
 create function validar_pase(p_token text, p_sentido text default 'entrada')
 returns table (permitido boolean, motivo text, nombre text, unidad text,
-               foto_path text, tipo text)
+               pase_id uuid, tiene_foto boolean, tipo text)
 language plpgsql security definer set search_path = public, extensions as $$
 declare
   v pases%rowtype;
@@ -356,7 +362,7 @@ begin
   if not found then
     insert into accesos (guardia_id, sentido, metodo, nombre, resultado, motivo_rechazo)
     values (auth.uid(), p_sentido, 'qr', 'desconocido', 'rechazado', 'QR inválido');
-    return query select false, 'QR inválido'::text, null::text, null::text, null::text, null::text;
+    return query select false, 'QR inválido'::text, null::text, null::text, null::uuid, false, null::text;
     return;
   end if;
 
@@ -383,7 +389,7 @@ begin
 
   return query select v_motivo is null, coalesce(v_motivo, 'adelante'),
     v.nombre_visitante, (select numero from unidades where id = v.unidad_id),
-    v.foto_path, v.tipo;
+    v.id, v.foto is not null, v.tipo;
 end $$;
 
 -- Genera un QR nuevo para un pase vigente e invalida el anterior.
@@ -428,6 +434,38 @@ select u.id as unidad_id, u.numero,
   as saldo_centavos
 from unidades u
 where es_de_unidad(u.id) or es_staff();
+
+-- El guardia toma la alerta ("voy en camino") sin cerrarla.
+create function tomar_alerta(p_alerta uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not (es_guardia() or es_staff()) then raise exception 'solo caseta o comité'; end if;
+  update alertas_panico set atendida_por = auth.uid()
+   where id = p_alerta and estado = 'activa';
+  if not found then raise exception 'alerta no encontrada o ya cerrada'; end if;
+end $$;
+
+-- Quien disparó la alerta indica el tipo después de enviarla (no la retrasa).
+create function tipo_alerta(p_alerta uuid, p_tipo text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update alertas_panico set tipo = p_tipo
+   where id = p_alerta and perfil_id = auth.uid() and estado = 'activa';
+  if not found then raise exception 'alerta no encontrada'; end if;
+end $$;
+
+-- Aviso en vivo: cada cambio en alertas o accesos notifica a la app (LISTEN/NOTIFY).
+-- El aviso no lleva datos personales; la app vuelve a consultar con RLS.
+create function avisar_cambio() returns trigger
+language plpgsql as $$
+begin
+  perform pg_notify(tg_table_name, coalesce(new.id, old.id)::text);
+  return null;
+end $$;
+create trigger alertas_aviso after insert or update on alertas_panico
+  for each row execute function avisar_cambio();
+create trigger accesos_aviso after insert on accesos
+  for each row execute function avisar_cambio();
 
 -- ---------------------------------------------------------------- RLS
 

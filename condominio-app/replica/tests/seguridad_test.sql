@@ -21,7 +21,7 @@ do $$ begin insert into pagos(unidad_id,monto_centavos,pagado_el,metodo,subido_p
 do $$ begin update perfiles set rol='admin' where id=auth.uid(); if (select rol from perfiles where id=auth.uid())='admin' then raise notice 'FALLA: se hizo admin'; end if; exception when others then raise notice '4 OK autoascenso bloqueado: %', sqlerrm; end $$;
 -- 5) A crea pase único y pase recurrente
 select set_config('t.tok1', crear_pase('10000000-0000-0000-0000-000000000001','unico','Visita Juan','visita', now()-interval '1 hour', now()+interval '3 hours'), false) is not null as t1 \gset
-select set_config('t.tok2', crear_pase('10000000-0000-0000-0000-000000000001','recurrente','Jardinero','jardinería', now()-interval '1 day', now()+interval '90 days', array[((extract(isodow from now() at time zone 'America/Mexico_City')::int) % 7) + 1], '08:00','15:00','fotos/x.jpg'), false) is not null as t2 \gset
+select set_config('t.tok2', crear_pase('10000000-0000-0000-0000-000000000001','recurrente','Jardinero','jardinería', now()-interval '1 day', now()+interval '90 days', array[((extract(isodow from now() at time zone 'America/Mexico_City')::int) % 7) + 1], '08:00','15:00','\\xffd8ff'::bytea, null, 'image/jpeg'), false) is not null as t2 \gset
 -- 6) A no puede crear pase para la 23
 do $$ begin perform crear_pase('10000000-0000-0000-0000-000000000003','unico','X',null,now(),now()+interval '1 hour'); raise notice 'FALLA'; exception when others then raise notice '6 OK pase ajeno bloqueado: %', sqlerrm; end $$;
 -- 7) pase único de 3 días rechazado
@@ -59,9 +59,9 @@ update pases set revocado_el = now() where tipo='recurrente';
 select '13b revocado: ' || count(*) from pases where revocado_el is not null;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select '14 filas de saldos para A (esperado 2: unidades 7 y 8): ' || string_agg(numero, ',' order by numero) from saldos_unidad;
-select set_config('t.tok3', crear_pase('10000000-0000-0000-0000-000000000001','recurrente','Limpieza','limpieza', now()-interval '1 day', now()+interval '90 days', array[1,2,3,4,5,6,7], '00:00','23:59:59','fotos/y.jpg'), false) is not null as t3 \gset
+select set_config('t.tok3', crear_pase('10000000-0000-0000-0000-000000000001','recurrente','Limpieza','limpieza', now()-interval '1 day', now()+interval '90 days', array[1,2,3,4,5,6,7], '00:00','23:59:59','\\xffd8ff'::bytea, null, 'image/jpeg'), false) is not null as t3 \gset
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
-select '15a recurrente en su horario: ' || permitido || ' / ' || motivo || ' / foto ' || foto_path from validar_pase(current_setting('t.tok3'));
+select '15a recurrente en su horario: ' || permitido || ' / ' || motivo || ' / foto ' || tiene_foto from validar_pase(current_setting('t.tok3'));
 select '15b recurrente segunda vez el mismo día: ' || permitido from validar_pase(current_setting('t.tok3'));
 -- 16) rotar QR: el anterior deja de servir, el nuevo sí; otra unidad no puede rotar
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
@@ -72,3 +72,17 @@ do $$ begin perform rotar_token_pase((select id from pases where nombre_visitant
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 select '16b QR viejo: ' || permitido || ' / ' || motivo from validar_pase(current_setting('t.tok4'));
 select '16c QR nuevo: ' || permitido || ' / ' || motivo from validar_pase(current_setting('t.tok5'));
+-- 17) pase recurrente sin foto se rechaza; de más de un año también
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+do $$ begin perform crear_pase('10000000-0000-0000-0000-000000000001','recurrente','Sin Foto',null, now(), now()+interval '30 days', array[1], '08:00','12:00'); raise notice 'FALLA'; exception when others then raise notice '17a OK sin foto rechazado: %', sqlerrm; end $$;
+do $$ begin perform crear_pase('10000000-0000-0000-0000-000000000001','recurrente','Largo',null, now(), now()+interval '400 days', array[1], '08:00','12:00','\xffd8ff'::bytea, null, 'image/jpeg'); raise notice 'FALLA'; exception when others then raise notice '17b OK: %', sqlerrm; end $$;
+-- 18) tomar y tipificar alertas
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+insert into alertas_panico(perfil_id,unidad_id) values (auth.uid(),'10000000-0000-0000-0000-000000000003');
+select tipo_alerta((select id from alertas_panico where estado='activa'), 'intruso');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+do $$ begin perform tipo_alerta((select id from alertas_panico where estado='activa'), 'medica'); raise notice 'FALLA'; exception when others then raise notice '18a OK otro no cambia el tipo: %', sqlerrm; end $$;
+do $$ begin perform tomar_alerta((select id from alertas_panico where estado='activa')); raise notice 'FALLA'; exception when others then raise notice '18b OK residente no toma alerta: %', sqlerrm; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select tomar_alerta((select id from alertas_panico where estado='activa'));
+select '18c tipo y quien atiende: ' || tipo || ' / ' || (atendida_por = auth.uid()) || ' / ' || estado from alertas_panico where estado='activa';
