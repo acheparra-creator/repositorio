@@ -1,0 +1,54 @@
+import { exigirRol } from "@/lib/auth";
+import { comoUsuario } from "@/lib/db";
+import { hora } from "@/lib/formato";
+import { salir } from "@/app/entrar/actions";
+import { Escaner } from "./Escaner";
+
+type Acceso = { id: string; ocurrio_el: Date; nombre: string; numero: string | null; metodo: string; resultado: string; motivo_rechazo: string | null };
+
+export default async function Caseta() {
+  const u = await exigirRol("guardia");
+  const accesos = await comoUsuario(u.id, async (db) =>
+    (await db.query<Acceso>(
+      `select a.id, a.ocurrio_el, a.nombre, un.numero, a.metodo, a.resultado, a.motivo_rechazo
+       from accesos a left join unidades un on un.id = a.unidad_id
+       where a.ocurrio_el >= (date_trunc('day', now() at time zone 'America/Mexico_City') at time zone 'America/Mexico_City')
+       order by a.ocurrio_el desc limit 100`,
+    )).rows,
+  );
+  return (
+    <div className="min-h-dvh bg-caseta-bg text-caseta-text">
+      <header className="flex items-center justify-between px-5 py-3">
+        <p className="text-[22px] font-bold">Caseta</p>
+        <form action={salir}><button className="btn text-caseta-text-muted">Salir</button></form>
+      </header>
+      <main className="mx-auto grid max-w-[1100px] gap-6 p-5 lg:grid-cols-2">
+        <Escaner />
+        <section>
+          <h2 className="mb-3 text-[22px] font-bold">Bitácora de hoy</h2>
+          {accesos.length === 0 ? (
+            <p className="text-caseta-text-muted">Sin movimientos todavía.</p>
+          ) : (
+            <table className="w-full text-left" data-testid="bitacora">
+              <thead className="text-[15px] text-caseta-text-muted">
+                <tr><th className="py-2">Hora</th><th>Nombre</th><th>Casa</th><th>Resultado</th></tr>
+              </thead>
+              <tbody>
+                {accesos.map((a) => (
+                  <tr key={a.id} className="border-t border-caseta-surface">
+                    <td className="py-2.5">{hora(a.ocurrio_el)}</td>
+                    <td>{a.nombre}</td>
+                    <td>{a.numero ?? "—"}</td>
+                    <td className={a.resultado === "permitido" ? "font-bold text-success-soft" : "font-bold text-danger-soft"}>
+                      {a.resultado === "permitido" ? "✓ Permitido" : `✕ ${a.motivo_rechazo}`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}

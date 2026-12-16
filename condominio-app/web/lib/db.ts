@@ -1,0 +1,40 @@
+import "server-only";
+import { Pool, type PoolClient } from "pg";
+
+// Una sola conexión a Postgres (Supabase en producción, local en desarrollo).
+// Toda consulta de un usuario corre como rol `authenticated` con su id en
+// el JWT simulado, igual que en Supabase: así la Row Level Security decide.
+const globalForPool = globalThis as unknown as { pool?: Pool };
+export const pool =
+  globalForPool.pool ??
+  new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+if (process.env.NODE_ENV !== "production") globalForPool.pool = pool;
+
+export async function comoUsuario<T>(
+  userId: string,
+  fn: (db: PoolClient) => Promise<T>,
+): Promise<T> {
+  const db = await pool.connect();
+  try {
+    await db.query("begin");
+    await db.query("set local role authenticated");
+    await db.query(
+      "select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)",
+      [userId, JSON.stringify({ sub: userId, role: "authenticated" })],
+    );
+    const result = await fn(db);
+    await db.query("commit");
+    return result;
+  } catch (e) {
+    await db.query("rollback").catch(() => {});
+    throw e;
+  } finally {
+    db.release();
+  }
+}
+
+// Mensaje legible de un error lanzado por una función SQL (raise exception).
+export function mensajeError(e: unknown): string {
+  if (e && typeof e === "object" && "message" in e) return String((e as Error).message);
+  return "Ocurrió un error";
+}

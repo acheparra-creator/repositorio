@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Los tokens de replica/design/tokens.json como clases de Tailwind:
+   bg-surface, text-text-muted, bg-caseta-ok... Nunca hex en componentes. */
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-border: var(--color-border);
+  --color-border-input: var(--color-border-input);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-on-accent: var(--color-on-accent);
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
+  --color-on-danger: var(--color-on-danger);
+  --color-success: var(--color-success);
+  --color-success-soft: var(--color-success-soft);
+  --color-warning: var(--color-warning);
+  --color-warning-soft: var(--color-warning-soft);
+  --color-focus: var(--color-focus);
+  --color-caseta-bg: var(--color-caseta-bg);
+  --color-caseta-surface: var(--color-caseta-surface);
+  --color-caseta-text: var(--color-caseta-text);
+  --color-caseta-text-muted: var(--color-caseta-text-muted);
+  --color-caseta-ok: var(--color-caseta-ok);
+  --color-caseta-no: var(--color-caseta-no);
+  --color-caseta-alerta: var(--color-caseta-alerta);
+  --font-sans: var(--font-atkinson), var(--font-sans);
+}
+
+html { font-size: 18px; }
+body {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-atkinson), Inter, system-ui, sans-serif;
+  line-height: 1.55;
+}
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+@layer components {
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[12px] px-5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-lg { @apply min-h-14 text-lg; }
+  .btn-primary { @apply bg-accent text-on-accent; }
+  .btn-secondary { @apply border-2 border-border-input bg-bg text-text; }
+  .btn-danger { @apply bg-danger text-on-danger; }
+  .btn-ghost { @apply text-accent; }
+  .card { @apply rounded-[20px] border border-border bg-bg p-5 shadow-[var(--shadow-card)]; }
+  .field-label { @apply mb-1 block font-semibold; }
+  .field-input { @apply h-[52px] w-full rounded-[12px] border-[1.5px] border-border-input bg-bg px-3 text-text; }
+  .badge { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[15px] font-bold; }
+}

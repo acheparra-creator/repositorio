@@ -1,0 +1,42 @@
+import { connection } from "next/server";
+import { pool } from "@/lib/db";
+import { loginDeDesarrollo } from "@/lib/auth";
+import { entrarComo } from "./actions";
+
+export default async function Entrar() {
+  await connection(); // siempre en el momento: la lista y DEV_LOGIN no se fijan al compilar
+  if (!loginDeDesarrollo()) {
+    return (
+      <main className="mx-auto max-w-md p-6">
+        <h1 className="text-[28px] font-bold">Mi condominio</h1>
+        <p className="mt-2 text-text-muted">
+          La entrada con enlace por correo o SMS todavía no está configurada. Pide acceso a la administración.
+        </p>
+      </main>
+    );
+  }
+  const { rows } = await pool.query<{ id: string; nombre: string; rol: string }>(
+    "select id, nombre, rol from perfiles where activo order by rol, nombre",
+  );
+  return (
+    <main className="mx-auto max-w-md p-6">
+      <h1 className="text-[28px] font-bold">Mi condominio</h1>
+      <p className="mt-1 rounded-[12px] bg-warning-soft p-3 text-warning">
+        Modo de prueba: elige un usuario ficticio. Esta pantalla no existe en producción.
+      </p>
+      <ul className="mt-5 space-y-3">
+        {rows.map((p) => (
+          <li key={p.id}>
+            <form action={entrarComo}>
+              <input type="hidden" name="id" value={p.id} />
+              <button className="btn btn-secondary w-full justify-between">
+                <span>{p.nombre}</span>
+                <span className="text-[15px] text-text-muted">{p.rol}</span>
+              </button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}

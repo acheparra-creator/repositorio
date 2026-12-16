@@ -1,0 +1,24 @@
+import type { Metadata, Viewport } from "next";
+import { Atkinson_Hyperlegible } from "next/font/google";
+import "./globals.css";
+
+const atkinson = Atkinson_Hyperlegible({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-atkinson",
+});
+
+export const metadata: Metadata = {
+  title: "Mi condominio",
+  description: "Accesos, avisos y pagos del condominio",
+};
+
+export const viewport: Viewport = { themeColor: "#0f5f66", width: "device-width", initialScale: 1 };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es-MX" className={atkinson.variable}>
+      <body className="min-h-dvh antialiased">{children}</body>
+    </html>
+  );
+}

@@ -63,3 +63,12 @@ select set_config('t.tok3', crear_pase('10000000-0000-0000-0000-000000000001','r
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
 select '15a recurrente en su horario: ' || permitido || ' / ' || motivo || ' / foto ' || foto_path from validar_pase(current_setting('t.tok3'));
 select '15b recurrente segunda vez el mismo día: ' || permitido from validar_pase(current_setting('t.tok3'));
+-- 16) rotar QR: el anterior deja de servir, el nuevo sí; otra unidad no puede rotar
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select set_config('t.tok4', crear_pase('10000000-0000-0000-0000-000000000001','unico','Visita Rota',null, now()-interval '1 hour', now()+interval '2 hours'), false) is not null as t4 \gset
+select set_config('t.tok5', rotar_token_pase((select id from pases where nombre_visitante='Visita Rota')), false) is not null as t5 \gset
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+do $$ begin perform rotar_token_pase((select id from pases where nombre_visitante='Visita Rota')); raise notice 'FALLA'; exception when others then raise notice '16a OK otra unidad no rota: %', sqlerrm; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select '16b QR viejo: ' || permitido || ' / ' || motivo from validar_pase(current_setting('t.tok4'));
+select '16c QR nuevo: ' || permitido || ' / ' || motivo from validar_pase(current_setting('t.tok5'));

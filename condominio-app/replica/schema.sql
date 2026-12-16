@@ -386,6 +386,22 @@ begin
     v.foto_path, v.tipo;
 end $$;
 
+-- Genera un QR nuevo para un pase vigente e invalida el anterior.
+-- Así el token nunca se guarda en claro y el residente puede volver a compartirlo.
+create function rotar_token_pase(p_pase uuid) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_token text := encode(gen_random_bytes(24), 'base64');
+begin
+  update pases set token_hash = digest(v_token, 'sha256')
+   where id = p_pase and revocado_el is null and valido_hasta > now()
+     and exists (select 1 from membresias
+                 where unidad_id = pases.unidad_id and perfil_id = auth.uid()
+                   and activa and puede_generar_pases);
+  if not found then raise exception 'pase no encontrado, vencido o sin permiso'; end if;
+  return v_token;
+end $$;
+
 -- Quien activó la alerta puede marcarla como falsa; la caseta o el staff la cierran.
 create function cerrar_alerta(p_alerta uuid, p_estado text, p_nota text default null)
 returns void
