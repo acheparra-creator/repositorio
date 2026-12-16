@@ -1,0 +1,38 @@
+feature,area,priority,original,clone,notes
+Alta de unidades y residentes por el admin,unidades,must,yes,no,
+Invitación por email o WhatsApp para crear acceso,unidades,must,yes,no,
+Roles admin / residente / comité / guardia,unidades,must,yes,no,guardia solo si hay caseta
+Cuota ordinaria recurrente por unidad,finanzas,must,yes,no,
+Cuotas extraordinarias a todas o algunas unidades,finanzas,must,yes,no,
+Estado de cuenta del residente,finanzas,must,yes,no,
+Subir comprobante de pago (imagen o PDF),finanzas,must,partial,no,el original pide PDF en su roadmap
+Validar o rechazar comprobantes,finanzas,must,yes,no,
+Aplicar pagos a cargos (parciales y adelantados),finanzas,must,partial,no,CondoPay no acepta abonos parciales
+Registro de egresos con factura,finanzas,must,yes,no,
+Reporte de ingresos egresos y morosidad,reportes,must,yes,no,
+Configurar morosidad y recargos,finanzas,should,yes,no,
+Referencia de pago por unidad,finanzas,should,no,no,pedido en roadmap
+Recordatorios de pago automáticos,notificaciones,should,no,no,pedido en roadmap
+Envío masivo de estados de cuenta,notificaciones,should,yes,no,
+Transparencia: residentes ven ingresos y egresos,reportes,should,no,no,pedido en roadmap
+Descargar todos los comprobantes de un periodo,finanzas,could,no,no,pedido en roadmap
+Varias formas de pago en un cobro,finanzas,could,no,no,pedido en roadmap
+Pago con tarjeta en línea,finanzas,could,yes,no,requiere pasarela y comisiones
+Avisos con confirmación de lectura,comunicación,must,yes,no,
+Notificaciones push o por email,comunicación,should,yes,no,
+Reserva de áreas comunes,reservas,must,yes,no,
+Calendario único de reservas,reservas,should,no,no,pedido en roadmap
+Bloquear reservas a morosos,reservas,could,unknown,no,
+Tickets con fotos,tickets,must,yes,no,
+Tickets con video,tickets,could,no,no,queja en Google Play
+Encuestas y votaciones (1 voto por unidad),comunicación,should,yes,no,
+Registro de visitas con QR,accesos,could,yes,no,solo si hay caseta con guardia
+Bitácora de accesos para guardia,accesos,could,yes,no,
+Control de multas y sanciones,reglamento,could,no,no,pedido en roadmap
+Bitácora de mantenimiento preventivo con alertas,mantenimiento,could,no,no,pedido en roadmap
+Aviso de paquetería,accesos,could,no,no,pedido en roadmap
+Repositorio de documentos (reglamento actas),comunicación,should,unknown,no,
+Marca blanca,plataforma,could,yes,skip,sirve para vender a muchos condominios
+Varios condominios en una cuenta,plataforma,could,yes,skip,un solo condominio
+Tarjeta CondoPay,finanzas,could,yes,skip,acuerdo comercial del original
+Facturación electrónica CFDI,finanzas,could,unknown,skip,requiere proveedor autorizado del SAT; evaluar aparte
