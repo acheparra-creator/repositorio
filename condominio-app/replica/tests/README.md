@@ -11,3 +11,11 @@ psql -d condo_test < seguridad_test.sql
 ```
 
 Cada línea debe decir OK o mostrar el valor esperado. Si aparece FALLA, una regla se rompió.
+
+## Finanzas
+
+```bash
+createdb condo_fin
+cat auth_stub.sql ../schema.sql | psql -v ON_ERROR_STOP=1 -d condo_fin
+psql -d condo_fin < finanzas_test.sql   # cada línea dice OK o FALLA
+```

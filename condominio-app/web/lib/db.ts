@@ -1,5 +1,8 @@
 import "server-only";
-import { Pool, type PoolClient } from "pg";
+import { Pool, types, type PoolClient } from "pg";
+
+// Columnas `date` como texto YYYY-MM-DD: sin conversión de zona que mueva el día.
+types.setTypeParser(1082, (v) => v);
 
 // Una sola conexión a Postgres (Supabase en producción, local en desarrollo).
 // Toda consulta de un usuario corre como rol `authenticated` con su id en

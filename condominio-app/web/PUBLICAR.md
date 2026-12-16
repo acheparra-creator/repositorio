@@ -19,6 +19,10 @@ llaves de avisos generadas; ahí vas a ir juntando lo que falta.
 1. Menú izquierdo → **SQL Editor** → **New query**.
 2. Copia todo el contenido de `replica/schema.sql`, pégalo y pulsa **Run**. Debe decir *Success*.
 3. Nueva query con `replica/produccion-inicial.sql` (las 61 casas) → **Run**.
+4. **Si ya habías cargado una versión anterior** de `schema.sql`, no la vuelvas a pegar: corre
+   `replica/migraciones/001-entrada-y-pagos.sql`. Agrega lo de pagos y la entrada con código sin
+   borrar nada, y repetirla no hace daño.
+5. Después, en la app: **Finanzas → Ajustes** para poner la cuota, el banco y la CLABE.
 
 ## 3. Copiar las conexiones a `.env.produccion`
 

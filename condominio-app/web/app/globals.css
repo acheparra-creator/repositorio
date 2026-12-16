@@ -50,5 +50,5 @@ body {
   .card { @apply rounded-[20px] border border-border bg-bg p-5 shadow-[var(--shadow-card)]; }
   .field-label { @apply mb-1 block font-semibold; }
   .field-input { @apply h-[52px] w-full rounded-[12px] border-[1.5px] border-border-input bg-bg px-3 text-text; }
-  .badge { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[15px] font-bold; }
+  .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[15px] font-bold; }
 }

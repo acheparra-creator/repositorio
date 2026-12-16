@@ -1,11 +1,18 @@
 "use client";
-import { useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { darDeAlta, type ResultadoAlta } from "./actions";
 
 export function FormularioAlta({ unidades }: { unidades: { id: string; numero: string }[] }) {
   const [res, accion, enviando] = useActionState<ResultadoAlta, FormData>(darDeAlta, null);
+  const form = useRef<HTMLFormElement>(null);
+  // Se vacía solo cuando el alta salió bien; con error se conserva lo escrito.
+  useEffect(() => { if (res?.ok) form.current?.reset(); }, [res]);
   return (
-    <form action={accion} className="card space-y-4">
+    <form ref={form} className="card space-y-4" onSubmit={(e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      startTransition(() => accion(fd));
+    }}>
       <div>
         <label htmlFor="nombre" className="field-label">Nombre completo</label>
         <input id="nombre" name="nombre" required className="field-input" />

@@ -1,34 +1,34 @@
 feature,area,priority,original,clone,notes
-Alta de unidades y residentes por el admin,unidades,must,yes,no,
-Invitación por email o WhatsApp para crear acceso,unidades,must,yes,no,
-Roles admin / residente / comité / guardia,unidades,must,yes,no,hay caseta: rol guardia necesario
-Cuota ordinaria recurrente por unidad,finanzas,must,yes,no,
-Cuotas extraordinarias a todas o algunas unidades,finanzas,must,yes,no,
-Estado de cuenta del residente,finanzas,must,yes,no,
-Subir comprobante de pago (imagen o PDF),finanzas,must,partial,no,el original pide PDF en su roadmap
-Validar o rechazar comprobantes,finanzas,must,yes,no,
-Aplicar pagos a cargos (parciales y adelantados),finanzas,must,partial,no,CondoPay no acepta abonos parciales
-Registro de egresos con factura,finanzas,must,yes,no,
-Reporte de ingresos egresos y morosidad,reportes,must,yes,no,
-Configurar morosidad y recargos,finanzas,should,yes,no,
-Referencia de pago por unidad,finanzas,should,no,no,pedido en roadmap
+Alta de unidades y residentes por el admin,unidades,must,yes,yes,
+Invitación por email o WhatsApp para crear acceso,unidades,must,yes,yes,
+Roles admin / residente / comité / guardia,unidades,must,yes,yes,hay caseta: rol guardia necesario
+Cuota ordinaria recurrente por unidad,finanzas,must,yes,yes,
+Cuotas extraordinarias a todas o algunas unidades,finanzas,must,yes,yes,
+Estado de cuenta del residente,finanzas,must,yes,yes,
+Subir comprobante de pago (imagen o PDF),finanzas,must,partial,yes,el original pide PDF en su roadmap
+Validar o rechazar comprobantes,finanzas,must,yes,yes,
+Aplicar pagos a cargos (parciales y adelantados),finanzas,must,partial,yes,CondoPay no acepta abonos parciales
+Registro de egresos con factura,finanzas,must,yes,yes,
+Reporte de ingresos egresos y morosidad,reportes,must,yes,yes,
+Configurar morosidad y recargos,finanzas,should,yes,partial,sin recargos automáticos todavía
+Referencia de pago por unidad,finanzas,should,no,yes,pedido en roadmap
 Recordatorios de pago automáticos,notificaciones,should,no,no,pedido en roadmap
 Envío masivo de estados de cuenta,notificaciones,should,yes,no,
-Transparencia: residentes ven ingresos y egresos,reportes,should,no,no,pedido en roadmap
+Transparencia: residentes ven ingresos y egresos,reportes,should,no,yes,pedido en roadmap
 Descargar todos los comprobantes de un periodo,finanzas,could,no,no,pedido en roadmap
 Varias formas de pago en un cobro,finanzas,could,no,no,pedido en roadmap
 Pago con tarjeta en línea,finanzas,could,yes,no,requiere pasarela y comisiones
 Avisos con confirmación de lectura,comunicación,must,yes,no,
-Notificaciones push o por email,comunicación,should,yes,no,
+Notificaciones push o por email,comunicación,should,yes,yes,
 Reserva de áreas comunes,reservas,must,yes,no,
 Calendario único de reservas,reservas,should,no,no,pedido en roadmap
 Bloquear reservas a morosos,reservas,could,unknown,no,
 Tickets con fotos,tickets,must,yes,no,
 Tickets con video,tickets,could,no,no,queja en Google Play
 Encuestas y votaciones (1 voto por unidad),comunicación,should,yes,no,
-Registro de visitas con QR,accesos,must,yes,no,prioridad del condominio; un uso; máx 24 h
-Bitácora de accesos para guardia,accesos,must,yes,no,registra también intentos rechazados
-Control de multas y sanciones,reglamento,could,no,no,pedido en roadmap
+Registro de visitas con QR,accesos,must,yes,yes,prioridad del condominio; un uso; máx 24 h
+Bitácora de accesos para guardia,accesos,must,yes,yes,registra también intentos rechazados
+Control de multas y sanciones,reglamento,could,no,partial,pedido en roadmap; cargo tipo multa sin reglas automáticas
 Bitácora de mantenimiento preventivo con alertas,mantenimiento,could,no,no,pedido en roadmap
 Aviso de paquetería,accesos,could,no,no,pedido en roadmap
 Repositorio de documentos (reglamento actas),comunicación,should,unknown,no,
@@ -36,13 +36,13 @@ Marca blanca,plataforma,could,yes,skip,sirve para vender a muchos condominios
 Varios condominios en una cuenta,plataforma,could,yes,skip,un solo condominio
 Tarjeta CondoPay,finanzas,could,yes,skip,acuerdo comercial del original
 Facturación electrónica CFDI,finanzas,could,unknown,skip,requiere proveedor autorizado del SAT; evaluar aparte
-Pase recurrente para trabajadores (días y horario),accesos,must,unknown,no,perfiles de visita en CondoAcademy; horario no confirmado
-Foto obligatoria en pase recurrente,accesos,must,no,no,evita que una captura del QR sirva a otra persona
-Revocar pase,accesos,must,unknown,no,
-Registro manual de entradas sin QR,accesos,must,unknown,no,gas; paquetería; policía
-Botón de pánico con alarma en caseta (Realtime),seguridad,must,no,no,pedido del condominio
-Aviso de pánico a vecinos por push,seguridad,must,no,no,sin garantía de entrega en iPhone con PWA
-Botón directo al 911,seguridad,must,no,no,
-Cierre de alerta como atendida o falsa con historial,seguridad,must,no,no,
+Pase recurrente para trabajadores (días y horario),accesos,must,unknown,yes,perfiles de visita en CondoAcademy; horario no confirmado
+Foto obligatoria en pase recurrente,accesos,must,no,yes,evita que una captura del QR sirva a otra persona
+Revocar pase,accesos,must,unknown,yes,
+Registro manual de entradas sin QR,accesos,must,unknown,yes,gas; paquetería; policía
+Botón de pánico con alarma en caseta (Realtime),seguridad,must,no,yes,pedido del condominio
+Aviso de pánico a vecinos por push,seguridad,must,no,yes,sin garantía de entrega en iPhone con PWA
+Botón directo al 911,seguridad,must,no,yes,
+Cierre de alerta como atendida o falsa con historial,seguridad,must,no,yes,
 Titular da de alta familiares y encargados,unidades,must,unknown,no,padrón con varias personas por unidad
-Una persona con varias unidades,unidades,must,unknown,no,7 y 8; 12 y 13; 29 y 30; 32 y 33
+Una persona con varias unidades,unidades,must,unknown,yes,7 y 8; 12 y 13; 29 y 30; 32 y 33

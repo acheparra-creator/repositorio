@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { crearPase, type ResultadoPase } from "../actions";
 import { TarjetaQr } from "@/components/TarjetaQr";
 
@@ -9,7 +9,11 @@ export function Formulario({ unidades, hoy }: Props) {
   const [res, accion, enviando] = useActionState<ResultadoPase, FormData>(crearPase, null);
   if (res?.ok) return <TarjetaQr {...res} />;
   return (
-    <form action={accion} className="card space-y-4">
+    <form className="card space-y-4" onSubmit={(e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      startTransition(() => accion(fd));
+    }}>
       {unidades.length > 1 ? (
         <div>
           <label htmlFor="unidad" className="field-label">¿A qué casa viene?</label>
