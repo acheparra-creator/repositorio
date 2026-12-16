@@ -44,6 +44,9 @@ export async function comoUsuario<T>(
 
 // Mensaje legible de un error lanzado por una función SQL (raise exception).
 export function mensajeError(e: unknown): string {
+  // 23P01: dos reservas activas en el mismo horario (restricción de exclusión)
+  if (e && typeof e === "object" && "code" in e && (e as { code?: string }).code === "23P01")
+    return "Ese horario ya está ocupado. Elige otro.";
   if (e && typeof e === "object" && "message" in e) return String((e as Error).message);
   return "Ocurrió un error";
 }

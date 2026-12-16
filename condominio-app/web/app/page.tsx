@@ -12,14 +12,29 @@ export default async function Inicio() {
   const u = await usuarioActual();
   if (u.rol === "guardia") redirect("/caseta");
   const casa = u.unidades.map((x) => x.numero).join(" y ");
-  const saldo = u.unidades.length
-    ? Number((await comoUsuario(u.id, (db) => db.query<{ s: string }>("select coalesce(sum(saldo_centavos), 0)::bigint s from saldos_unidad where es_de_unidad(unidad_id)"))).rows[0].s)
-    : 0;
+  const d = await comoUsuario(u.id, async (db) => ({
+    saldo: u.unidades.length
+      ? Number((await db.query<{ s: string }>("select coalesce(sum(saldo_centavos), 0)::bigint s from saldos_unidad where es_de_unidad(unidad_id)")).rows[0].s)
+      : 0,
+    sinLeer: (await db.query<{ id: string; titulo: string; importante: boolean }>(
+      `select a.id, a.titulo, a.importante from avisos a
+       where a.publicado_el > now() - interval '60 days'
+         and not exists (select 1 from lecturas_aviso l where l.aviso_id = a.id and l.perfil_id = auth.uid())
+       order by a.importante desc, a.publicado_el desc`)).rows,
+  }));
+  const saldo = d.saldo;
+  const urgente = d.sinLeer.find((a) => a.importante);
   return (
     <>
       <Encabezado u={u} />
       <main className="mx-auto max-w-[720px] space-y-4 p-5">
         <AlertasVecinos />
+        {urgente && (
+          <Link href={`/avisos/${urgente.id}`} className="card block border-danger bg-danger-soft" data-testid="aviso-importante">
+            <span className="badge bg-danger text-on-danger">Aviso importante</span>
+            <p className="mt-2 text-[20px] font-bold text-danger">{urgente.titulo}</p>
+          </Link>
+        )}
         {u.unidades.length > 0 && (
           <>
             <BotonPanico casa={casa} />
@@ -28,6 +43,12 @@ export default async function Inicio() {
               <Link href="/pases/nuevo" className="btn btn-primary btn-lg w-full">Crear pase de visita</Link>
               <Link href="/pases/trabajador" className="btn btn-secondary w-full">Pase de trabajador (con foto)</Link>
               <Link href="/pases" className="btn btn-secondary w-full">Mis pases</Link>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Link href="/avisos" className="btn btn-secondary" data-testid="ir-avisos">
+                Avisos{d.sinLeer.length > 0 && <span className="badge bg-accent text-on-accent">{d.sinLeer.length}</span>}
+              </Link>
+              <Link href="/reservas" className="btn btn-secondary">Reservar</Link>
             </div>
             <Link href="/cuenta" className="card flex items-center justify-between gap-3" data-testid="resumen-cuenta">
               <span className="font-bold">Estado de cuenta</span>
@@ -44,7 +65,12 @@ export default async function Inicio() {
           <Link href="/admin" className="btn btn-secondary w-full">Administración: dar de alta residentes</Link>
         )}
         <Link href="/transparencia" className="btn btn-ghost w-full">Ingresos y gastos del condominio</Link>
-        <p className="card text-text-muted">Pronto: avisos y reservas.</p>
+        {u.unidades.length === 0 && (
+          <div className="grid grid-cols-2 gap-3">
+            <Link href="/avisos" className="btn btn-secondary">Avisos</Link>
+            <Link href="/reservas" className="btn btn-secondary">Reservas</Link>
+          </div>
+        )}
       </main>
     </>
   );

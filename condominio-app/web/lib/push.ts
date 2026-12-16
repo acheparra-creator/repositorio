@@ -6,7 +6,7 @@ const configurado = () => !!(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_P
 
 // Envía un aviso a todos los teléfonos suscritos, menos a quien lo provocó.
 // Sin garantía de entrega: el sistema operativo decide cuándo mostrarlo.
-export async function avisarATodos(excepto: string, aviso: { titulo: string; cuerpo: string; url: string }) {
+export async function avisarATodos(excepto: string, aviso: { titulo: string; cuerpo: string; url: string; tipo?: "alerta" | "aviso" }) {
   if (!configurado()) return { enviados: 0, fallidos: 0 };
   webpush.setVapidDetails(
     process.env.VAPID_SUBJECT ?? "mailto:admin@example.com",

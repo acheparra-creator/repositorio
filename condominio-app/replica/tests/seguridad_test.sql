@@ -37,9 +37,9 @@ select '9d QR falso: ' || permitido || ' / ' || motivo from validar_pase('invent
 select '9e bitácora: ' || string_agg(resultado || ':' || coalesce(motivo_rechazo,'-'), ', ' order by ocurrio_el) from accesos;
 -- 10) reservas traslapadas
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
-insert into reservas(area_id,unidad_id,reservada_por,inicio,fin) values ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001',auth.uid(),'2026-12-20 18:00-06','2026-12-20 22:00-06');
+insert into reservas(area_id,unidad_id,reservada_por,inicio,fin) values ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001',auth.uid(),((now() at time zone 'America/Mexico_City')::date + 3 + time '18:00') at time zone 'America/Mexico_City',((now() at time zone 'America/Mexico_City')::date + 3 + time '22:00') at time zone 'America/Mexico_City');
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
-do $$ begin insert into reservas(area_id,unidad_id,reservada_por,inicio,fin) values ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000003',auth.uid(),'2026-12-20 21:00-06','2026-12-20 23:00-06'); raise notice 'FALLA'; exception when others then raise notice '10 OK traslape bloqueado: %', sqlerrm; end $$;
+do $$ begin insert into reservas(area_id,unidad_id,reservada_por,inicio,fin) values ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000003',auth.uid(),((now() at time zone 'America/Mexico_City')::date + 3 + time '20:00') at time zone 'America/Mexico_City',((now() at time zone 'America/Mexico_City')::date + 3 + time '22:00') at time zone 'America/Mexico_City'); raise notice 'FALLA'; exception when exclusion_violation then raise notice '10 OK traslape bloqueado: %', sqlerrm; end $$;
 -- 11) B no puede cancelar la reserva de A
 update reservas set estado='cancelada' where unidad_id='10000000-0000-0000-0000-000000000001';
 select '11 reservas de A aún confirmadas (esperado 1): ' || count(*) from reservas where estado='confirmada';

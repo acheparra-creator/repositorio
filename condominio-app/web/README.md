@@ -13,6 +13,8 @@ Plan completo en `../replica/` (recon, arquitectura, esquema, diseño).
 - **Administración:** da de alta residentes, guardias y comité; una casa solo tiene un titular.
 - **Pagos:** la administración fija la cuota, la CLABE y el día de vencimiento; emite la cuota del mes a las 61 casas (repetir no duplica) y crea cuotas extraordinarias o multas para todas o algunas casas. El residente ve su saldo, sus cargos (pagado, parcial, por pagar, vencido) y los datos para transferir; sube el comprobante (la foto se reduce en el teléfono, o PDF de hasta 1 MB). La administración lo aprueba o lo rechaza con motivo. Un pago aprobado cubre primero los cargos más antiguos; lo que sobra queda a favor y se aplica solo a los cargos siguientes. También registra pagos en efectivo, cancela cargos y registra gastos con factura.
 - **Transparencia:** todos los vecinos ven lo cobrado, lo gastado y cada gasto con su factura, sin datos de ninguna casa. El comité consulta las finanzas y descarga CSV (ingresos, egresos, morosidad) sin poder aprobar.
+- **Avisos:** administración y comité publican; los importantes salen en rojo en el inicio de cada vecino y llegan como notificación a quien la activó. Abrir un aviso cuenta como leído; el staff ve «leído en N de M casas» y cuáles faltan (basta que lea alguien de la casa).
+- **Reservas:** la administración da de alta las áreas con horario, máximo de horas, días de anticipación, si requiere aprobación y si solo reservan casas al corriente. El vecino ve la agenda del día con huecos libres, reserva, cancela y ve sus reservas; los demás solo ven «Ocupado», sin saber qué casa. La base impide encimar reservas y aplica las reglas aunque alguien se salte la pantalla. La caseta ve las reservas de hoy con casa y nota.
 - **Entrada real:** código de 6 dígitos por correo (Supabase Auth). Solo cuentas dadas de alta; máximo 3 correos y 5 códigos equivocados por persona cada 15 minutos. Código y no enlace porque en iPhone el enlace abre Safari y no la app instalada.
 
 Para publicar: `PUBLICAR.md`.
@@ -42,11 +44,12 @@ set -a; . ./.env.local; set +a
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) node e2e/primera-parte.mjs
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) PUSH_CERT=/tmp/push.crt PUSH_KEY=/tmp/push.key node e2e/seguridad.mjs
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) node e2e/pagos.mjs
+./scripts/db-reset.sh && NODE_PATH=$(npm root -g) PUSH_CERT=/tmp/push.crt PUSH_KEY=/tmp/push.key node e2e/comunidad.mjs
 # entrada por correo: servidor con DEV_LOGIN=0 SUPABASE_URL=http://localhost:3998 SUPABASE_ANON_KEY=anon-prueba SUPABASE_SERVICE_ROLE_KEY=service-prueba
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) node e2e/entrada.mjs
 ```
 
-Y las de seguridad del esquema en `../replica/tests/`.
+Y las de la base (seguridad, finanzas, avisos y reservas): `PGHOST=localhost PGUSER=postgres ../replica/tests/correr.sh`.
 
 ## Pendiente antes de usarla de verdad
 

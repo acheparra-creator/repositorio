@@ -18,11 +18,11 @@ Transparencia: residentes ven ingresos y egresos,reportes,should,no,yes,pedido e
 Descargar todos los comprobantes de un periodo,finanzas,could,no,no,pedido en roadmap
 Varias formas de pago en un cobro,finanzas,could,no,no,pedido en roadmap
 Pago con tarjeta en línea,finanzas,could,yes,no,requiere pasarela y comisiones
-Avisos con confirmación de lectura,comunicación,must,yes,no,
+Avisos con confirmación de lectura,comunicación,must,yes,yes,
 Notificaciones push o por email,comunicación,should,yes,yes,
-Reserva de áreas comunes,reservas,must,yes,no,
-Calendario único de reservas,reservas,should,no,no,pedido en roadmap
-Bloquear reservas a morosos,reservas,could,unknown,no,
+Reserva de áreas comunes,reservas,must,yes,yes,
+Calendario único de reservas,reservas,should,no,yes,pedido en roadmap
+Bloquear reservas a morosos,reservas,could,unknown,yes,
 Tickets con fotos,tickets,must,yes,no,
 Tickets con video,tickets,could,no,no,queja en Google Play
 Encuestas y votaciones (1 voto por unidad),comunicación,should,yes,no,
