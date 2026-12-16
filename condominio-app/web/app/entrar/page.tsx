@@ -1,16 +1,27 @@
 import { connection } from "next/server";
 import { pool } from "@/lib/db";
 import { loginDeDesarrollo } from "@/lib/auth";
+import { entradaPorCorreo } from "@/lib/entrada";
 import { entrarComo } from "./actions";
+import { FormularioCorreo } from "./FormularioCorreo";
 
 export default async function Entrar() {
   await connection(); // siempre en el momento: la lista y DEV_LOGIN no se fijan al compilar
+  if (!loginDeDesarrollo() && entradaPorCorreo()) {
+    return (
+      <main className="mx-auto max-w-md p-6">
+        <h1 className="text-[28px] font-bold">Mi condominio</h1>
+        <p className="mt-2 text-text-muted">Te mandamos un código a tu correo. Solo entran las cuentas que dio de alta la administración.</p>
+        <FormularioCorreo />
+      </main>
+    );
+  }
   if (!loginDeDesarrollo()) {
     return (
       <main className="mx-auto max-w-md p-6">
         <h1 className="text-[28px] font-bold">Mi condominio</h1>
         <p className="mt-2 text-text-muted">
-          La entrada con enlace por correo o SMS todavía no está configurada. Pide acceso a la administración.
+          La entrada por correo todavía no está configurada. Pide acceso a la administración.
         </p>
       </main>
     );

@@ -581,3 +581,18 @@ create policy push_propias on suscripciones_push for all
 -- columnas que un residente nunca debe tocar en pases (solo revocar)
 revoke update on pases from authenticated;
 grant update (revocado_el) on pases to authenticated;
+
+-- ============================================================
+-- Intentos de entrada con código por correo (freno a adivinar códigos).
+-- Solo el servidor la usa; ningún usuario la ve.
+-- ============================================================
+create table intentos_entrada (
+  id bigint generated always as identity primary key,
+  email_hash text not null,            -- sha256 del correo en minúsculas, nunca el correo
+  tipo text not null check (tipo in ('envio', 'codigo')),
+  ok boolean not null default false,
+  creado_el timestamptz not null default now()
+);
+create index on intentos_entrada (email_hash, creado_el desc);
+alter table intentos_entrada enable row level security;   -- sin políticas: nadie con rol authenticated/anon
+revoke all on intentos_entrada from public;

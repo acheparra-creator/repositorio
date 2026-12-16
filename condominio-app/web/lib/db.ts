@@ -4,10 +4,16 @@ import { Pool, type PoolClient } from "pg";
 // Una sola conexión a Postgres (Supabase en producción, local en desarrollo).
 // Toda consulta de un usuario corre como rol `authenticated` con su id en
 // el JWT simulado, igual que en Supabase: así la Row Level Security decide.
+// En producción: certificado de Supabase (Settings > Database > SSL Configuration)
+// en DATABASE_CA, para cifrar y verificar la conexión.
+export const sslBase = process.env.DATABASE_CA
+  ? { ca: process.env.DATABASE_CA.replace(/\\n/g, "\n") }
+  : undefined;
+
 const globalForPool = globalThis as unknown as { pool?: Pool };
 export const pool =
   globalForPool.pool ??
-  new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+  new Pool({ connectionString: process.env.DATABASE_URL, max: 5, ssl: sslBase });
 if (process.env.NODE_ENV !== "production") globalForPool.pool = pool;
 
 export async function comoUsuario<T>(

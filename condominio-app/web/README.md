@@ -11,6 +11,9 @@ Plan completo en `../replica/` (recon, arquitectura, esquema, diseño).
 - **Entrada sin QR:** la caseta registra gas, paquetería o policía con nombre, casa y placa.
 - **Botón de pánico:** mantener 3 s (o doble toque / Enter), 10 s para cancelar, botón al 911, tipo opcional después de enviar, "fue un error". La caseta ve una alarma a pantalla completa con sirena al instante (LISTEN/NOTIFY + Server-Sent Events, con consulta de respaldo cada 5 s); toma la alerta ("voy en camino") y la cierra como atendida o falsa. Los vecinos ven el aviso en su inicio y reciben push si lo activaron.
 - **Administración:** da de alta residentes, guardias y comité; una casa solo tiene un titular.
+- **Entrada real:** código de 6 dígitos por correo (Supabase Auth). Solo cuentas dadas de alta; máximo 3 correos y 5 códigos equivocados por persona cada 15 minutos. Código y no enlace porque en iPhone el enlace abre Safari y no la app instalada.
+
+Para publicar: `PUBLICAR.md`.
 
 Todas las reglas viven en la base (Row Level Security y funciones SQL), no solo en la pantalla.
 
@@ -36,16 +39,17 @@ npm run build && PORT=3100 NODE_EXTRA_CA_CERTS=/tmp/push.crt npm start &
 set -a; . ./.env.local; set +a
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) node e2e/primera-parte.mjs
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) PUSH_CERT=/tmp/push.crt PUSH_KEY=/tmp/push.key node e2e/seguridad.mjs
+# entrada por correo: servidor con DEV_LOGIN=0 SUPABASE_URL=http://localhost:3998 SUPABASE_ANON_KEY=anon-prueba SUPABASE_SERVICE_ROLE_KEY=service-prueba
+./scripts/db-reset.sh && NODE_PATH=$(npm root -g) node e2e/entrada.mjs
 ```
 
 Y las de seguridad del esquema en `../replica/tests/`.
 
 ## Pendiente antes de usarla de verdad
 
-- **Inicio de sesión real.** Hoy solo existe la entrada de prueba (`DEV_LOGIN=1`). Falta el enlace por correo o SMS con Supabase Auth.
-- **Proyecto de Supabase.** Cargar `../replica/schema.sql`, poner `DATABASE_URL`, `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`. La invitación por correo (`/auth/v1/invite`) está escrita pero no probada contra Supabase.
+- **Entrada por correo contra Supabase real.** Probada contra un Supabase Auth simulado (13 pruebas); falta confirmarla con el proyecto real.
 - **Cámara en la tableta real.** El escaneo se probó leyendo la imagen del QR; el flujo de video en vivo usa el mismo lector pero no se probó con una cámara física.
 - **Push en teléfonos reales.** Probado que el servidor envía el aviso cifrado; no probado que Android/iPhone lo muestren. En iPhone solo funciona con la app agregada a la pantalla de inicio (iOS 16.4+), y el sistema puede retrasarlo. Por eso la alarma principal es la tableta de caseta.
 - **Sonido en caseta.** El navegador exige un toque antes de permitir sonido: al empezar el turno el guardia toca "activar el sonido de alarmas". La tableta debe quedarse con la app abierta, sin bloqueo de pantalla y con cargador.
-- **En Supabase**, usar la conexión directa (puerto 5432), no el pooler: las alertas en vivo usan LISTEN/NOTIFY.
+- **En Supabase**, usar el *Session pooler* (puerto 5432, funciona con IPv4 desde Vercel), nunca el *Transaction pooler* (6543): las alertas en vivo usan LISTEN/NOTIFY.
 - Aviso de privacidad (fotos de trabajadores y bitácora son datos personales) y plazo de conservación.
