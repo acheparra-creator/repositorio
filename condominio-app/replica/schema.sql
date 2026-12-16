@@ -1,0 +1,529 @@
+-- Esquema de la app del condominio (Supabase / Postgres 15+).
+-- Un solo condominio. Dinero en centavos (MXN). Fechas en timestamptz (UTC);
+-- la hora local del condominio es America/Mexico_City.
+-- Acceso: Row Level Security en todas las tablas. Las operaciones delicadas
+-- (validar un QR, cancelar una alerta) van por funciones SECURITY DEFINER.
+
+create extension if not exists pgcrypto;
+create extension if not exists btree_gist;
+
+-- ---------------------------------------------------------------- personas
+
+create table perfiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  nombre text not null,
+  telefono text,
+  foto_url text,
+  rol text not null default 'residente'
+    check (rol in ('admin','comite','guardia','residente')),
+  activo boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table unidades (
+  id uuid primary key default gen_random_uuid(),
+  numero text not null unique,           -- '1', '7', '8' ... '61'
+  indiviso_pct numeric(6,3),
+  referencia_pago text unique,           -- referencia propia para depósitos
+  notas text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Quién vive o responde por cada unidad. Una persona puede estar en varias
+-- (dueño de 7 y 8). Solo el titular paga, vota y autoriza a los demás.
+create table membresias (
+  id uuid primary key default gen_random_uuid(),
+  unidad_id uuid not null references unidades(id) on delete cascade,
+  perfil_id uuid not null references perfiles(id) on delete cascade,
+  tipo text not null
+    check (tipo in ('titular','familiar','encargado','inquilino')),
+  puede_generar_pases boolean not null default true,
+  activa boolean not null default true,
+  created_at timestamptz not null default now(),
+  unique (unidad_id, perfil_id)
+);
+create unique index un_titular_por_unidad on membresias (unidad_id)
+  where tipo = 'titular' and activa;
+create index on membresias (perfil_id);
+
+-- ---------------------------------------------------------------- finanzas
+
+create table cargos (
+  id uuid primary key default gen_random_uuid(),
+  unidad_id uuid not null references unidades(id) on delete restrict,
+  tipo text not null
+    check (tipo in ('ordinaria','extraordinaria','recargo','multa','otro')),
+  concepto text not null,
+  periodo date,                          -- primer día del mes que cubre
+  monto_centavos bigint not null check (monto_centavos > 0),
+  vence_el date not null,
+  cancelado_el timestamptz,
+  creado_por uuid references perfiles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+-- una sola cuota ordinaria por unidad y mes
+create unique index un_ordinaria_por_mes on cargos (unidad_id, periodo)
+  where tipo = 'ordinaria' and cancelado_el is null;
+create index on cargos (unidad_id, vence_el);
+
+create table pagos (
+  id uuid primary key default gen_random_uuid(),
+  unidad_id uuid not null references unidades(id) on delete restrict,
+  monto_centavos bigint not null check (monto_centavos > 0),
+  pagado_el date not null,
+  metodo text not null
+    check (metodo in ('transferencia','deposito','efectivo','tarjeta')),
+  referencia text,
+  comprobante_path text,                 -- ruta en Storage (imagen o PDF)
+  estado text not null default 'pendiente'
+    check (estado in ('pendiente','aprobado','rechazado')),
+  motivo_rechazo text,
+  subido_por uuid references perfiles(id) on delete set null,
+  revisado_por uuid references perfiles(id) on delete set null,
+  revisado_el timestamptz,
+  created_at timestamptz not null default now()
+);
+create index on pagos (unidad_id, pagado_el);
+create index on pagos (estado) where estado = 'pendiente';
+
+-- Qué parte de un pago cubre qué cargo (permite parciales y adelantos).
+create table aplicaciones_pago (
+  pago_id uuid not null references pagos(id) on delete cascade,
+  cargo_id uuid not null references cargos(id) on delete restrict,
+  monto_centavos bigint not null check (monto_centavos > 0),
+  primary key (pago_id, cargo_id)
+);
+create index on aplicaciones_pago (cargo_id);
+
+create table egresos (
+  id uuid primary key default gen_random_uuid(),
+  concepto text not null,
+  categoria text not null,
+  proveedor text,
+  monto_centavos bigint not null check (monto_centavos > 0),
+  pagado_el date not null,
+  factura_path text,
+  registrado_por uuid references perfiles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index on egresos (pagado_el);
+
+
+-- ---------------------------------------------------------------- comunicación
+
+create table avisos (
+  id uuid primary key default gen_random_uuid(),
+  titulo text not null,
+  cuerpo text not null,
+  adjunto_path text,
+  publicado_por uuid references perfiles(id) on delete set null,
+  publicado_el timestamptz not null default now()
+);
+create index on avisos (publicado_el desc);
+
+create table lecturas_aviso (
+  aviso_id uuid not null references avisos(id) on delete cascade,
+  perfil_id uuid not null references perfiles(id) on delete cascade,
+  leido_el timestamptz not null default now(),
+  primary key (aviso_id, perfil_id)
+);
+
+create table encuestas (
+  id uuid primary key default gen_random_uuid(),
+  pregunta text not null,
+  opciones text[] not null check (array_length(opciones, 1) >= 2),
+  cierra_el timestamptz not null,
+  creada_por uuid references perfiles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+-- un voto por unidad, lo emite el titular
+create table votos (
+  encuesta_id uuid not null references encuestas(id) on delete cascade,
+  unidad_id uuid not null references unidades(id) on delete cascade,
+  opcion int not null check (opcion >= 0),
+  emitido_por uuid not null references perfiles(id) on delete restrict,
+  emitido_el timestamptz not null default now(),
+  primary key (encuesta_id, unidad_id)
+);
+
+-- ---------------------------------------------------------------- reservas y tickets
+
+create table areas_comunes (
+  id uuid primary key default gen_random_uuid(),
+  nombre text not null unique,
+  reglas text,
+  requiere_aprobacion boolean not null default false,
+  activa boolean not null default true
+);
+
+create table reservas (
+  id uuid primary key default gen_random_uuid(),
+  area_id uuid not null references areas_comunes(id) on delete cascade,
+  unidad_id uuid not null references unidades(id) on delete cascade,
+  reservada_por uuid not null references perfiles(id) on delete restrict,
+  inicio timestamptz not null,
+  fin timestamptz not null,
+  estado text not null default 'confirmada'
+    check (estado in ('pendiente','confirmada','cancelada','rechazada')),
+  created_at timestamptz not null default now(),
+  check (fin > inicio),
+  -- dos reservas activas no pueden traslaparse en la misma área
+  exclude using gist (area_id with =, tstzrange(inicio, fin) with &&)
+    where (estado in ('pendiente','confirmada'))
+);
+create index on reservas (unidad_id);
+
+create table tickets (
+  id uuid primary key default gen_random_uuid(),
+  unidad_id uuid references unidades(id) on delete set null,
+  abierto_por uuid not null references perfiles(id) on delete restrict,
+  categoria text not null
+    check (categoria in ('mantenimiento','seguridad','queja','sugerencia','otro')),
+  descripcion text not null,
+  estado text not null default 'abierto'
+    check (estado in ('abierto','en_proceso','cerrado')),
+  asignado_a uuid references perfiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index on tickets (estado, created_at);
+create index on tickets (abierto_por);
+
+create table ticket_mensajes (
+  id uuid primary key default gen_random_uuid(),
+  ticket_id uuid not null references tickets(id) on delete cascade,
+  autor_id uuid not null references perfiles(id) on delete restrict,
+  texto text not null,
+  adjuntos text[] not null default '{}',   -- fotos o videos en Storage
+  created_at timestamptz not null default now()
+);
+create index on ticket_mensajes (ticket_id, created_at);
+
+-- ---------------------------------------------------------------- seguridad: pases y accesos
+
+-- Pase de acceso. El QR solo lleva un token al azar; aquí se guarda su hash.
+--   unico:      visita, un uso, vigencia corta
+--   recurrente: trabajador, ciertos días y horario, con foto obligatoria
+create table pases (
+  id uuid primary key default gen_random_uuid(),
+  unidad_id uuid not null references unidades(id) on delete cascade,
+  creado_por uuid not null references perfiles(id) on delete restrict,
+  tipo text not null check (tipo in ('unico','recurrente')),
+  nombre_visitante text not null,
+  motivo text,                            -- visita, limpieza, jardinería, obra...
+  foto_path text,
+  placa text,
+  token_hash bytea not null unique,
+  valido_desde timestamptz not null,
+  valido_hasta timestamptz not null,
+  dias_semana int[],                      -- 1 = lunes ... 7 = domingo (ISO)
+  hora_inicio time,
+  hora_fin time,
+  usos_max int,                           -- null = sin límite (recurrente)
+  usos int not null default 0,
+  revocado_el timestamptz,
+  created_at timestamptz not null default now(),
+  check (valido_hasta > valido_desde),
+  check (tipo = 'unico' or (foto_path is not null and dias_semana is not null
+                            and hora_inicio is not null and hora_fin is not null)),
+  check (tipo = 'recurrente' or usos_max is not null)
+);
+create index on pases (unidad_id, valido_hasta);
+
+create table accesos (
+  id uuid primary key default gen_random_uuid(),
+  pase_id uuid references pases(id) on delete set null,
+  unidad_id uuid references unidades(id) on delete set null,
+  guardia_id uuid not null references perfiles(id) on delete restrict,
+  sentido text not null check (sentido in ('entrada','salida')),
+  metodo text not null check (metodo in ('qr','manual')),
+  nombre text not null,
+  placa text,
+  resultado text not null check (resultado in ('permitido','rechazado')),
+  motivo_rechazo text,
+  ocurrio_el timestamptz not null default now()
+);
+create index on accesos (ocurrio_el desc);
+create index on accesos (unidad_id, ocurrio_el desc);
+
+-- ---------------------------------------------------------------- seguridad: botón de pánico
+
+create table alertas_panico (
+  id uuid primary key default gen_random_uuid(),
+  perfil_id uuid not null references perfiles(id) on delete restrict,
+  unidad_id uuid references unidades(id) on delete set null,
+  tipo text not null default 'emergencia'
+    check (tipo in ('emergencia','intruso','medica','incendio')),
+  lat double precision,
+  lng double precision,
+  estado text not null default 'activa'
+    check (estado in ('activa','atendida','falsa','cancelada')),
+  atendida_por uuid references perfiles(id) on delete set null,
+  nota text,
+  created_at timestamptz not null default now(),
+  cerrada_el timestamptz
+);
+-- una sola alerta activa por persona (evita ráfagas)
+create unique index un_alerta_activa on alertas_panico (perfil_id) where estado = 'activa';
+create index on alertas_panico (created_at desc);
+
+create table suscripciones_push (
+  id uuid primary key default gen_random_uuid(),
+  perfil_id uuid not null references perfiles(id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+create index on suscripciones_push (perfil_id);
+
+-- ---------------------------------------------------------------- funciones de apoyo
+
+create function mi_rol() returns text
+language sql stable security definer set search_path = public as $$
+  select rol from perfiles where id = auth.uid() and activo
+$$;
+
+create function es_staff() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(mi_rol() in ('admin','comite'), false)
+$$;
+
+create function es_guardia() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(mi_rol() = 'guardia', false)
+$$;
+
+create function es_de_unidad(u uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from membresias m join perfiles p on p.id = m.perfil_id
+                 where m.unidad_id = u and m.perfil_id = auth.uid()
+                   and m.activa and p.activo)
+$$;
+
+create function es_titular(u uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from membresias
+                 where unidad_id = u and perfil_id = auth.uid()
+                   and tipo = 'titular' and activa)
+$$;
+
+-- Crea un pase y devuelve el token en claro UNA sola vez (va al QR).
+create function crear_pase(
+  p_unidad uuid, p_tipo text, p_nombre text, p_motivo text,
+  p_desde timestamptz, p_hasta timestamptz,
+  p_dias int[] default null, p_hora_inicio time default null,
+  p_hora_fin time default null, p_foto text default null, p_placa text default null
+) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_token text := encode(gen_random_bytes(24), 'base64');
+begin
+  if not exists (select 1 from membresias
+                 where unidad_id = p_unidad and perfil_id = auth.uid()
+                   and activa and puede_generar_pases) then
+    raise exception 'sin permiso para crear pases de esta unidad';
+  end if;
+  if p_tipo = 'unico' and p_hasta - p_desde > interval '24 hours' then
+    raise exception 'un pase de visita dura máximo 24 horas';
+  end if;
+  insert into pases (unidad_id, creado_por, tipo, nombre_visitante, motivo,
+                     foto_path, placa, token_hash, valido_desde, valido_hasta,
+                     dias_semana, hora_inicio, hora_fin, usos_max)
+  values (p_unidad, auth.uid(), p_tipo, p_nombre, p_motivo, p_foto, p_placa,
+          digest(v_token, 'sha256'), p_desde, p_hasta, p_dias,
+          p_hora_inicio, p_hora_fin, case when p_tipo = 'unico' then 1 end);
+  return v_token;
+end $$;
+
+-- El guardia escanea: valida, registra el acceso y devuelve a quién dejar pasar.
+create function validar_pase(p_token text, p_sentido text default 'entrada')
+returns table (permitido boolean, motivo text, nombre text, unidad text,
+               foto_path text, tipo text)
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v pases%rowtype;
+  v_local timestamp := now() at time zone 'America/Mexico_City';
+  v_motivo text;
+begin
+  if not es_guardia() then
+    raise exception 'solo la caseta valida pases';
+  end if;
+  select * into v from pases where token_hash = digest(p_token, 'sha256') for update;
+  if not found then
+    insert into accesos (guardia_id, sentido, metodo, nombre, resultado, motivo_rechazo)
+    values (auth.uid(), p_sentido, 'qr', 'desconocido', 'rechazado', 'QR inválido');
+    return query select false, 'QR inválido'::text, null::text, null::text, null::text, null::text;
+    return;
+  end if;
+
+  v_motivo := case
+    when v.revocado_el is not null then 'pase revocado'
+    when now() < v.valido_desde then 'todavía no es válido'
+    when now() > v.valido_hasta then 'pase vencido'
+    when p_sentido = 'entrada' and v.usos_max is not null and v.usos >= v.usos_max
+      then 'pase ya usado'
+    when v.tipo = 'recurrente' and not (extract(isodow from v_local)::int = any (v.dias_semana))
+      then 'hoy no le toca'
+    when v.tipo = 'recurrente' and not (v_local::time between v.hora_inicio and v.hora_fin)
+      then 'fuera de horario'
+    else null end;
+
+  insert into accesos (pase_id, unidad_id, guardia_id, sentido, metodo, nombre, placa,
+                       resultado, motivo_rechazo)
+  values (v.id, v.unidad_id, auth.uid(), p_sentido, 'qr', v.nombre_visitante, v.placa,
+          case when v_motivo is null then 'permitido' else 'rechazado' end, v_motivo);
+
+  if v_motivo is null and p_sentido = 'entrada' then
+    update pases set usos = usos + 1 where id = v.id;
+  end if;
+
+  return query select v_motivo is null, coalesce(v_motivo, 'adelante'),
+    v.nombre_visitante, (select numero from unidades where id = v.unidad_id),
+    v.foto_path, v.tipo;
+end $$;
+
+-- Quien activó la alerta puede marcarla como falsa; la caseta o el staff la cierran.
+create function cerrar_alerta(p_alerta uuid, p_estado text, p_nota text default null)
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_estado not in ('atendida','falsa','cancelada') then
+    raise exception 'estado inválido';
+  end if;
+  update alertas_panico
+     set estado = p_estado, nota = p_nota, cerrada_el = now(),
+         atendida_por = case when perfil_id = auth.uid() then atendida_por else auth.uid() end
+   where id = p_alerta and estado = 'activa'
+     and (perfil_id = auth.uid() or es_guardia() or es_staff());
+  if not found then raise exception 'alerta no encontrada o ya cerrada'; end if;
+end $$;
+
+-- Saldo por unidad: cargos vigentes menos pagos aprobados.
+create view saldos_unidad with (security_invoker = true) as
+select u.id as unidad_id, u.numero,
+  coalesce((select sum(c.monto_centavos) from cargos c
+            where c.unidad_id = u.id and c.cancelado_el is null), 0)
+  - coalesce((select sum(p.monto_centavos) from pagos p
+              where p.unidad_id = u.id and p.estado = 'aprobado'), 0)
+  as saldo_centavos
+from unidades u
+where es_de_unidad(u.id) or es_staff();
+
+-- ---------------------------------------------------------------- RLS
+
+alter table perfiles enable row level security;
+alter table unidades enable row level security;
+alter table membresias enable row level security;
+alter table cargos enable row level security;
+alter table pagos enable row level security;
+alter table aplicaciones_pago enable row level security;
+alter table egresos enable row level security;
+alter table avisos enable row level security;
+alter table lecturas_aviso enable row level security;
+alter table encuestas enable row level security;
+alter table votos enable row level security;
+alter table areas_comunes enable row level security;
+alter table reservas enable row level security;
+alter table tickets enable row level security;
+alter table ticket_mensajes enable row level security;
+alter table pases enable row level security;
+alter table accesos enable row level security;
+alter table alertas_panico enable row level security;
+alter table suscripciones_push enable row level security;
+
+-- perfiles: cada quien el suyo; staff y guardia ven a todos (para identificar)
+create policy perfiles_ver on perfiles for select
+  using (id = auth.uid() or es_staff() or es_guardia());
+create policy perfiles_editar_propio on perfiles for update
+  using (id = auth.uid()) with check (id = auth.uid() and rol = mi_rol());
+create policy perfiles_staff on perfiles for all using (mi_rol() = 'admin');
+
+-- unidades: todos los usuarios activos ven la lista de números
+create policy unidades_ver on unidades for select using (mi_rol() is not null);
+create policy unidades_admin on unidades for all using (mi_rol() = 'admin');
+
+create policy membresias_ver on membresias for select
+  using (perfil_id = auth.uid() or es_titular(unidad_id) or es_staff() or es_guardia());
+create policy membresias_titular on membresias for all
+  using (es_titular(unidad_id) and tipo <> 'titular')
+  with check (es_titular(unidad_id) and tipo <> 'titular');
+create policy membresias_admin on membresias for all using (mi_rol() = 'admin');
+
+-- finanzas: cada unidad ve lo suyo; staff ve y gestiona todo
+create policy cargos_ver on cargos for select using (es_de_unidad(unidad_id) or es_staff());
+create policy cargos_admin on cargos for all using (mi_rol() = 'admin');
+
+create policy pagos_ver on pagos for select using (es_de_unidad(unidad_id) or es_staff());
+create policy pagos_subir on pagos for insert
+  with check (es_de_unidad(unidad_id) and estado = 'pendiente' and subido_por = auth.uid());
+create policy pagos_admin on pagos for all using (mi_rol() = 'admin');
+
+create policy aplicaciones_ver on aplicaciones_pago for select using (
+  es_staff() or exists (select 1 from pagos p where p.id = pago_id and es_de_unidad(p.unidad_id)));
+create policy aplicaciones_admin on aplicaciones_pago for all using (mi_rol() = 'admin');
+
+-- transparencia: todos los residentes ven los egresos
+create policy egresos_ver on egresos for select using (mi_rol() in ('admin','comite','residente'));
+create policy egresos_admin on egresos for all using (mi_rol() = 'admin');
+
+create policy avisos_ver on avisos for select using (mi_rol() is not null);
+create policy avisos_staff on avisos for all using (es_staff());
+create policy lecturas_propias on lecturas_aviso for all
+  using (perfil_id = auth.uid()) with check (perfil_id = auth.uid());
+create policy lecturas_staff on lecturas_aviso for select using (es_staff());
+
+create policy encuestas_ver on encuestas for select using (mi_rol() is not null);
+create policy encuestas_staff on encuestas for all using (es_staff());
+create policy votos_ver on votos for select using (es_de_unidad(unidad_id) or es_staff());
+create policy votos_emitir on votos for insert with check (
+  es_titular(unidad_id) and emitido_por = auth.uid()
+  and exists (select 1 from encuestas e where e.id = encuesta_id and e.cierra_el > now()));
+
+create policy areas_ver on areas_comunes for select using (mi_rol() is not null);
+create policy areas_admin on areas_comunes for all using (mi_rol() = 'admin');
+-- todos ven la ocupación (calendario único); solo la unidad gestiona la suya
+create policy reservas_ver on reservas for select using (mi_rol() is not null);
+create policy reservas_crear on reservas for insert
+  with check (es_de_unidad(unidad_id) and reservada_por = auth.uid());
+create policy reservas_cancelar on reservas for update
+  using (es_de_unidad(unidad_id)) with check (estado = 'cancelada');
+create policy reservas_staff on reservas for all using (es_staff());
+
+create policy tickets_ver on tickets for select
+  using (abierto_por = auth.uid() or es_de_unidad(unidad_id) or es_staff());
+create policy tickets_crear on tickets for insert
+  with check (abierto_por = auth.uid() and (unidad_id is null or es_de_unidad(unidad_id)));
+create policy tickets_staff on tickets for all using (es_staff());
+create policy mensajes_ver on ticket_mensajes for select using (
+  exists (select 1 from tickets t where t.id = ticket_id));   -- hereda la RLS de tickets
+create policy mensajes_crear on ticket_mensajes for insert with check (
+  autor_id = auth.uid() and exists (select 1 from tickets t where t.id = ticket_id));
+
+-- pases: se crean solo con crear_pase(); la unidad ve y revoca los suyos
+create policy pases_ver on pases for select
+  using (es_de_unidad(unidad_id) or es_guardia() or es_staff());
+create policy pases_revocar on pases for update
+  using (es_de_unidad(unidad_id) or es_staff());
+
+-- accesos: la caseta registra entradas manuales; la unidad ve su bitácora
+create policy accesos_ver on accesos for select
+  using (es_de_unidad(unidad_id) or es_guardia() or es_staff());
+create policy accesos_manual on accesos for insert
+  with check (es_guardia() and guardia_id = auth.uid() and metodo = 'manual');
+
+-- alertas: cualquier residente activo dispara; todos ven las activas
+create policy alertas_crear on alertas_panico for insert with check (
+  perfil_id = auth.uid() and estado = 'activa'
+  and (unidad_id is null or es_de_unidad(unidad_id)));
+create policy alertas_ver on alertas_panico for select using (mi_rol() is not null);
+
+create policy push_propias on suscripciones_push for all
+  using (perfil_id = auth.uid()) with check (perfil_id = auth.uid());
+
+-- columnas que un residente nunca debe tocar en pases (solo revocar)
+revoke update on pases from authenticated;
+grant update (revocado_el) on pases to authenticated;
