@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# padrón real: nunca a git (solo el ejemplo con datos ficticios)
+*.csv
+*.xlsx
+*.xls
+!scripts/padron-ejemplo.csv

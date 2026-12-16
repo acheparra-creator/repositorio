@@ -75,4 +75,7 @@ export async function exigirRol(...roles: Rol[]): Promise<Usuario> {
   return u;
 }
 
-export const loginDeDesarrollo = () => process.env.DEV_LOGIN === "1";
+// La entrada de prueba deja entrar como cualquiera: solo en la máquina local.
+// Aunque alguien ponga DEV_LOGIN=1 por error, no funciona en Vercel ni con Supabase configurado.
+export const loginDeDesarrollo = () =>
+  process.env.DEV_LOGIN === "1" && !process.env.VERCEL && !process.env.SUPABASE_URL;

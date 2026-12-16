@@ -10,7 +10,9 @@ const atkinson = Atkinson_Hyperlegible({
 
 export const metadata: Metadata = {
   title: "Mi condominio",
-  description: "Accesos, avisos y pagos del condominio",
+  description: "Accesos, avisos, pagos y reportes del condominio",
+  appleWebApp: { capable: true, title: "Condominio", statusBarStyle: "default" },
+  robots: { index: false, follow: false }, // app privada del condominio: fuera de los buscadores
 };
 
 export const viewport: Viewport = { themeColor: "#0f5f66", width: "device-width", initialScale: 1 };

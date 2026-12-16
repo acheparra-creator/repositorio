@@ -9,9 +9,11 @@ types.setTypeParser(1082, (v) => v);
 // el JWT simulado, igual que en Supabase: así la Row Level Security decide.
 // En producción: certificado de Supabase (Settings > Database > SSL Configuration)
 // en DATABASE_CA, para cifrar y verificar la conexión.
+// Sin certificado, fuera de la máquina local la conexión va cifrada igual (sin verificar el servidor).
+const esLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL ?? "");
 export const sslBase = process.env.DATABASE_CA
   ? { ca: process.env.DATABASE_CA.replace(/\\n/g, "\n") }
-  : undefined;
+  : esLocal ? undefined : { rejectUnauthorized: false };
 
 const globalForPool = globalThis as unknown as { pool?: Pool };
 export const pool =

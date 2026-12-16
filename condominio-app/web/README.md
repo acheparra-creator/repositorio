@@ -17,7 +17,10 @@ Plan completo en `../replica/` (recon, arquitectura, esquema, diseño).
 - **Reservas:** la administración da de alta las áreas con horario, máximo de horas, días de anticipación, si requiere aprobación y si solo reservan casas al corriente. El vecino ve la agenda del día con huecos libres, reserva, cancela y ve sus reservas; los demás solo ven «Ocupado», sin saber qué casa. La base impide encimar reservas y aplica las reglas aunque alguien se salte la pantalla. La caseta ve las reservas de hoy con casa y nota.
 - **Entrada real:** código de 6 dígitos por correo (Supabase Auth). Solo cuentas dadas de alta; máximo 3 correos y 5 códigos equivocados por persona cada 15 minutos. Código y no enlace porque en iPhone el enlace abre Safari y no la app instalada.
 
-Para publicar: `PUBLICAR.md`.
+Para publicar: `PUBLICAR.md`. Lista de revisión antes de publicar: `../replica/deploy.md`.
+
+Scripts: `scripts/revisar-produccion.mjs` (revisa `.env.produccion` sin mostrar valores) y
+`scripts/importar-padron.mjs` (carga el padrón desde la terminal; lo normal es hacerlo en la app).
 
 Todas las reglas viven en la base (Row Level Security y funciones SQL), no solo en la pantalla.
 
@@ -46,6 +49,8 @@ set -a; . ./.env.local; set +a
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) node e2e/pagos.mjs
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) PUSH_CERT=/tmp/push.crt PUSH_KEY=/tmp/push.key node e2e/comunidad.mjs
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) PUSH_CERT=/tmp/push.crt PUSH_KEY=/tmp/push.key node e2e/reportes.mjs
+# publicación: servidor con EVENTOS_EN_VIVO=0 AVISO_RESPONSABLE="Condominio de Prueba" AVISO_CONTACTO=contacto@example.com
+./scripts/db-reset.sh && NODE_PATH=$(npm root -g) node e2e/publicacion.mjs
 # entrada por correo: servidor con DEV_LOGIN=0 SUPABASE_URL=http://localhost:3998 SUPABASE_ANON_KEY=anon-prueba SUPABASE_SERVICE_ROLE_KEY=service-prueba
 ./scripts/db-reset.sh && NODE_PATH=$(npm root -g) node e2e/entrada.mjs
 ```

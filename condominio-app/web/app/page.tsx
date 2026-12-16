@@ -82,6 +82,7 @@ export default async function Inicio() {
             {u.rol !== "admin" && u.rol !== "comite" && <Link href="/reportes" className="btn btn-secondary col-span-2">Reportes</Link>}
           </div>
         )}
+        <p className="pt-2 text-center"><Link href="/privacidad" className="text-[15px] text-text-muted underline">Aviso de privacidad</Link></p>
       </main>
     </>
   );

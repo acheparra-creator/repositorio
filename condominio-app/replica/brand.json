@@ -1,0 +1,5 @@
+{
+  "avoid": ["CondoVive", "Condo Vive", "CondoPay"],
+  "domains": ["condovive.com"],
+  "colors": []
+}

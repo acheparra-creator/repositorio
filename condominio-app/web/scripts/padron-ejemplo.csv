@@ -1,0 +1,7 @@
+casa;nombre;correo;telefono;tipo;rol
+1;Persona Ficticia Uno;uno@example.com;33 0000 0001;titular;
+1;Familiar Ficticio Uno;familiar1@example.com;;familiar;
+2;"Persona Ficticia, Dos";dos@example.com;;Titular;
+12;Dueña Ficticia Doce;doce@example.com;;titular;
+13;Dueña Ficticia Doce;doce@example.com;;titular;
+;Administración Ficticia;admin-ficticio@example.com;;;admin

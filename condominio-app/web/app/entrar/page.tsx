@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { pool } from "@/lib/db";
 import { loginDeDesarrollo } from "@/lib/auth";
@@ -13,6 +14,7 @@ export default async function Entrar() {
         <h1 className="text-[28px] font-bold">Mi condominio</h1>
         <p className="mt-2 text-text-muted">Te mandamos un código a tu correo. Solo entran las cuentas que dio de alta la administración.</p>
         <FormularioCorreo />
+        <p className="mt-6 text-center"><Link href="/privacidad" className="underline text-text-muted">Aviso de privacidad</Link></p>
       </main>
     );
   }
@@ -23,6 +25,7 @@ export default async function Entrar() {
         <p className="mt-2 text-text-muted">
           La entrada por correo todavía no está configurada. Pide acceso a la administración.
         </p>
+        <p className="mt-6 text-center"><Link href="/privacidad" className="underline text-text-muted">Aviso de privacidad</Link></p>
       </main>
     );
   }
@@ -48,6 +51,7 @@ export default async function Entrar() {
           </li>
         ))}
       </ul>
+        <p className="mt-6 text-center"><Link href="/privacidad" className="underline text-text-muted">Aviso de privacidad</Link></p>
     </main>
   );
 }
