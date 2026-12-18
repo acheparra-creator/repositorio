@@ -4,9 +4,26 @@ import { usuarioActual } from "@/lib/auth";
 import { Encabezado } from "@/components/Encabezado";
 import { BotonPanico } from "@/components/BotonPanico";
 import { AlertasVecinos } from "@/components/AlertasVecinos";
+import { Icono, type NombreIcono } from "@/components/Icono";
 import { ActivarAvisos } from "@/components/ActivarAvisos";
 import { comoUsuario } from "@/lib/db";
 import { pesos } from "@/lib/dinero";
+
+function Tarjeta({ href, icono, titulo, detalle, marca, testid }:
+  { href: string; icono: NombreIcono; titulo: string; detalle?: string; marca?: string | null; testid?: string }) {
+  return (
+    <Link href={href} data-testid={testid} className="relative flex min-h-[104px] flex-col justify-between gap-2 rounded-[20px] border border-border bg-bg p-4">
+      <span className="flex items-start justify-between text-accent">
+        <Icono n={icono} />
+        {marca && <span className="badge bg-warning-soft text-warning">{marca}</span>}
+      </span>
+      <span>
+        <span className="block font-bold leading-tight">{titulo}</span>
+        {detalle && <span className="block text-[15px] leading-snug text-text-muted">{detalle}</span>}
+      </span>
+    </Link>
+  );
+}
 
 export default async function Inicio() {
   const u = await usuarioActual();
@@ -27,10 +44,12 @@ export default async function Inicio() {
   }));
   const saldo = d.saldo;
   const urgente = d.sinLeer.find((a) => a.importante);
+  const conCasa = u.unidades.length > 0;
+  const staff = u.rol === "admin" || u.rol === "comite";
   return (
     <>
       <Encabezado u={u} />
-      <main className="mx-auto max-w-[720px] space-y-4 p-5">
+      <main className={`mx-auto max-w-[720px] space-y-6 p-5 ${conCasa ? "pb-32" : ""}`}>
         <AlertasVecinos />
         {urgente && (
           <Link href={`/avisos/${urgente.id}`} className="card block border-danger bg-danger-soft" data-testid="aviso-importante">
@@ -38,52 +57,55 @@ export default async function Inicio() {
             <p className="mt-2 text-[20px] font-bold text-danger">{urgente.titulo}</p>
           </Link>
         )}
-        {u.unidades.length > 0 && (
-          <>
-            <BotonPanico casa={casa} />
-            <ActivarAvisos llavePublica={process.env.VAPID_PUBLIC_KEY ?? null} />
-            <div className="space-y-3">
-              <Link href="/pases/nuevo" className="btn btn-primary btn-lg w-full">Crear pase de visita</Link>
-              <Link href="/pases/trabajador" className="btn btn-secondary w-full">Pase de trabajador (con foto)</Link>
-              <Link href="/pases" className="btn btn-secondary w-full">Mis pases</Link>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <Link href="/avisos" className="btn btn-secondary" data-testid="ir-avisos">
-                Avisos{d.sinLeer.length > 0 && <span className="badge bg-accent text-on-accent">{d.sinLeer.length}</span>}
-              </Link>
-              <Link href="/reservas" className="btn btn-secondary">Reservar</Link>
-              <Link href="/reportes" className="btn btn-secondary" data-testid="ir-reportes">Reportes</Link>
-              <Link href="/mi-casa" className="btn btn-secondary" data-testid="ir-mi-casa">Mi casa</Link>
-            </div>
-            <Link href="/cuenta" className="card flex items-center justify-between gap-3" data-testid="resumen-cuenta">
-              <span className="font-bold">Estado de cuenta</span>
-              <span className={`font-bold ${saldo > 0 ? "text-danger" : "text-success"}`}>
-                {saldo > 0 ? `Debes ${pesos(saldo)}` : saldo < 0 ? `A favor ${pesos(-saldo)}` : "Al corriente"} ›
+        {conCasa && (
+          <section aria-label="Visitas y trabajadores" className="space-y-3">
+            <Link href="/pases/nuevo" className="flex items-center gap-4 rounded-[20px] bg-accent p-5 text-on-accent">
+              <Icono n="qr" className="size-11 shrink-0" />
+              <span>
+                <span className="block text-[22px] font-bold leading-tight">Crear pase de visita</span>
+                <span className="block text-[16px]">Manda el QR por WhatsApp</span>
               </span>
             </Link>
-          </>
+            <div className="grid grid-cols-2 gap-3">
+              <Tarjeta href="/pases/trabajador" icono="trabajador" titulo="Pase de trabajador" detalle="Con foto y horario" />
+              <Tarjeta href="/pases" icono="pases" titulo="Mis pases" detalle="Ver o cancelar" />
+            </div>
+          </section>
         )}
-        {(u.rol === "admin" || u.rol === "comite") && (
-          <>
-            <Link href="/reportes" className="btn btn-secondary w-full" data-testid="ir-reportes-staff">
-              Reportes de vecinos{d.reportes > 0 && <span className="badge bg-warning-soft text-warning">{d.reportes} pendientes</span>}
-            </Link>
-            <Link href="/finanzas" className="btn btn-secondary w-full">Finanzas: comprobantes, cuotas y gastos</Link>
-          </>
-        )}
-        {u.rol === "admin" && (
-          <Link href="/admin" className="btn btn-secondary w-full">Administración: dar de alta residentes</Link>
-        )}
-        <Link href="/transparencia" className="btn btn-ghost w-full">Ingresos y gastos del condominio</Link>
-        {u.unidades.length === 0 && (
+        <section className="space-y-3">
+          <h2 className="text-[20px] font-bold">{conCasa ? "Mi casa" : "Condominio"}</h2>
           <div className="grid grid-cols-2 gap-3">
-            <Link href="/avisos" className="btn btn-secondary">Avisos</Link>
-            <Link href="/reservas" className="btn btn-secondary">Reservas</Link>
-            {u.rol !== "admin" && u.rol !== "comite" && <Link href="/reportes" className="btn btn-secondary col-span-2">Reportes</Link>}
+            <Tarjeta href="/avisos" icono="aviso" titulo="Avisos" testid="ir-avisos" marca={d.sinLeer.length ? `${d.sinLeer.length}` : null} />
+            <Tarjeta href="/reportes" icono="reporte" titulo="Reportes" testid="ir-reportes"
+              marca={staff && d.reportes > 0 ? `${d.reportes} pendientes` : null} />
+            {conCasa && (
+              <>
+                <Tarjeta href="/mi-casa" icono="casa" titulo="Mi familia" detalle="Quién vive aquí" testid="ir-mi-casa" />
+                <Tarjeta href="/cuenta" icono="cuenta" titulo="Estado de cuenta" testid="resumen-cuenta"
+                  detalle={saldo > 0 ? `Debes ${pesos(saldo)}` : saldo < 0 ? `A favor ${pesos(-saldo)}` : "Al corriente"} />
+              </>
+            )}
           </div>
+        </section>
+        {staff && (
+          <section className="space-y-3" data-testid="solo-administracion">
+            <div>
+              <h2 className="text-[20px] font-bold">Administración</h2>
+              <p className="text-[15px] text-text-muted">Los vecinos no ven esta sección.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {u.rol === "admin" && <Tarjeta href="/admin" icono="personas" titulo="Residentes" detalle="Dar de alta y de baja" />}
+              <Tarjeta href="/finanzas" icono="finanzas" titulo="Finanzas" detalle="Cuotas, pagos y gastos" />
+            </div>
+          </section>
         )}
-        <p className="pt-2 text-center"><Link href="/privacidad" className="text-[15px] text-text-muted underline">Aviso de privacidad</Link></p>
+        {conCasa && <ActivarAvisos llavePublica={process.env.VAPID_PUBLIC_KEY ?? null} />}
+        <p className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-[15px]">
+          <Link href="/transparencia" className="py-2 text-accent underline">Ingresos y gastos del condominio</Link>
+          <Link href="/privacidad" className="py-2 text-text-muted underline">Aviso de privacidad</Link>
+        </p>
       </main>
+      {conCasa && <BotonPanico casa={casa} />}
     </>
   );
 }

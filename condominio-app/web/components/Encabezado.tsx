@@ -1,21 +1,30 @@
 import Link from "next/link";
 import { salir } from "@/app/entrar/actions";
 import type { Usuario } from "@/lib/auth";
+import { Logo } from "./Logo";
+
+const ROL = { admin: "Administración", comite: "Comité", guardia: "Caseta", residente: "Residente" } as const;
 
 export function Encabezado({ u, volver }: { u: Usuario; volver?: string }) {
   const casas = u.unidades.map((x) => x.numero).join(" y ");
+  if (!volver) {
+    return (
+      <header className="border-b border-border bg-bg">
+        <div className="mx-auto max-w-[720px] px-5 pb-3 pt-4">
+          <div className="flex items-center justify-between gap-3">
+            <Logo />
+            <form action={salir}><button className="btn btn-ghost -mr-3 px-3">Salir</button></form>
+          </div>
+          <p className="mt-2 truncate text-[16px] text-text-muted">
+            <span className="font-bold text-text">{u.nombre}</span> · {casas ? `Casa ${casas}` : ROL[u.rol]}
+          </p>
+        </div>
+      </header>
+    );
+  }
   return (
     <header className="flex items-center justify-between gap-3 border-b border-border bg-bg px-5 py-3">
-      <div className="min-w-0">
-        {volver ? (
-          <Link href={volver} className="btn btn-ghost -ml-3 px-3">‹ Volver</Link>
-        ) : (
-          <>
-            <p className="text-[15px] text-text-muted">{casas ? `Casa ${casas}` : u.rol}</p>
-            <p className="truncate font-bold">{u.nombre}</p>
-          </>
-        )}
-      </div>
+      <Link href={volver} className="btn btn-ghost -ml-3 px-3">‹ Volver</Link>
       <form action={salir}>
         <button className="btn btn-ghost px-3">Salir</button>
       </form>

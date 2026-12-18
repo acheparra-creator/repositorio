@@ -170,21 +170,6 @@ try {
   await r23.getByTestId("agenda").getByText("10:00 – 22:00").waitFor();
   ok("la casa 23 cancela y el día queda libre otra vez");
 
-  // Caseta ve las reservas de hoy con la nota
-  const hoyIni = (await db.query(`select to_char(now() at time zone 'America/Mexico_City' + interval '1 hour', 'HH24:00') h`)).rows[0].h;
-  // la crea la administración (salta el horario del área, como un evento del condominio)
-  await db.query("begin");
-  await db.query("select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000ad', true)");
-  await db.query(
-    `insert into reservas (area_id, unidad_id, reservada_por, inicio, fin, nota)
-     select $1, u.id, '00000000-0000-0000-0000-0000000000ad', now() + interval '1 hour', now() + interval '2 hours', 'Posada de la casa 23'
-     from unidades u where u.numero = '23'`, [salon]);
-  await db.query("commit");
-  const caseta = await entrar("Guardia de prueba", { viewport: { width: 1180, height: 820 } });
-  await caseta.getByTestId("reservas-hoy").getByText("Posada de la casa 23").waitFor();
-  assert.match(await caseta.getByTestId("reservas-hoy").innerText(), /Salón · .* · Casa 23/);
-  ok(`la caseta ve las reservas de hoy con casa y nota (desde ~${hoyIni})`);
-
   // Bloqueo a morosos
   await adm.goto(`${BASE}/reservas/areas`);
   await adm.getByTestId("area-Salón").locator("summary").click();

@@ -103,8 +103,8 @@ try {
   ok("otra casa no ve el reporte ni sus fotos; sin sesión, 401");
 
   const admin = await entrar("Admin");
-  await admin.getByTestId("ir-reportes-staff").getByText("1 pendientes").waitFor();
-  await admin.getByTestId("ir-reportes-staff").click();
+  await admin.getByTestId("ir-reportes").getByText("1 pendientes").waitFor();
+  await admin.getByTestId("ir-reportes").click();
   await admin.getByTestId("reportes").getByText("Mantenimiento · Casa 23").click();
   await admin.getByText("Residente de prueba (casa 23)").waitFor();
   await admin.getByTestId("cambiar-estado").getByRole("button", { name: "En proceso" }).click();

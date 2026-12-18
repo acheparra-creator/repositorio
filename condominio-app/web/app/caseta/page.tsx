@@ -12,13 +12,7 @@ type Acceso = { id: string; ocurrio_el: Date; nombre: string; numero: string | n
 
 export default async function Caseta() {
   const u = await exigirRol("guardia");
-  const { accesos, unidades, reservas } = await comoUsuario(u.id, async (db) => ({
-    reservas: (await db.query<{ id: string; area: string; desde: string; hasta: string; numero: string; nota: string | null }>(
-      `select r.id, a.nombre area, to_char(r.inicio at time zone 'America/Mexico_City','HH24:MI') desde,
-              to_char(r.fin at time zone 'America/Mexico_City','HH24:MI') hasta, un.numero, r.nota
-       from reservas r join areas_comunes a on a.id = r.area_id join unidades un on un.id = r.unidad_id
-       where r.estado = 'confirmada' and (r.inicio at time zone 'America/Mexico_City')::date = (now() at time zone 'America/Mexico_City')::date
-       order by r.inicio`)).rows,
+  const { accesos, unidades } = await comoUsuario(u.id, async (db) => ({
     unidades: (await db.query("select id, numero from unidades order by numero::int")).rows,
     accesos: (await db.query<Acceso>(
       `select a.id, a.ocurrio_el, a.nombre, un.numero, a.metodo, a.resultado, a.motivo_rechazo
@@ -42,19 +36,6 @@ export default async function Caseta() {
         <div className="space-y-4">
           <Escaner />
           <EntradaManual unidades={unidades} />
-          <section data-testid="reservas-hoy">
-            <h2 className="mb-2 text-[22px] font-bold">Reservas de hoy</h2>
-            {reservas.length === 0 ? <p className="text-caseta-text-muted">Ninguna.</p> : (
-              <ul className="space-y-2">
-                {reservas.map((r) => (
-                  <li key={r.id} className="rounded-[12px] bg-caseta-surface px-4 py-3">
-                    <p className="font-bold">{r.area} · {r.desde} a {r.hasta} · Casa {r.numero}</p>
-                    {r.nota && <p className="text-caseta-text-muted">{r.nota}</p>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
         </div>
         <RefrescarEnVivo />
         <section>

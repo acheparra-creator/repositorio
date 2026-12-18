@@ -107,22 +107,22 @@ export function BotonPanico({ casa }: { casa: string }) {
     );
   }
 
-  const grados = Math.round(progreso * 360);
+  // Barra fija al pie: siempre a la vista, sin importar cuánto se desplace la pantalla.
   return (
-    <div className="flex flex-col items-center gap-2 py-2">
-      <button
-        aria-label="Botón de pánico. Mantén presionado tres segundos, o toca dos veces, para pedir ayuda."
-        data-testid="panico"
-        onPointerDown={presionar} onPointerUp={soltar} onPointerLeave={soltar} onPointerCancel={soltar}
-        onContextMenu={(e) => e.preventDefault()}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); empezarCuenta(); } }}
-        className="relative flex size-40 touch-none select-none flex-col items-center justify-center rounded-full bg-danger font-bold text-on-danger shadow-[0_0_0_10px_var(--color-danger-soft)]">
-        <span aria-hidden className="absolute -inset-2.5 rounded-full"
-          style={{ background: `conic-gradient(var(--color-danger) ${grados}deg, transparent ${grados}deg)`, mask: "radial-gradient(circle, transparent 79px, #000 80px)" }} />
-        <span className="text-[32px] leading-none">SOS</span>
-        <span className="mt-1 px-4 text-center text-[15px] leading-tight">{fase === "presionando" ? "Sigue presionando…" : "Mantén 3 segundos"}</span>
-      </button>
-      <p className="text-center text-[15px] text-text-muted">Avisa a la caseta y a los vecinos. Para cancelar tienes 10 segundos.</p>
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto max-w-[720px]">
+        <button
+          aria-label="Botón de pánico. Mantén presionado tres segundos, o toca dos veces, para pedir ayuda."
+          data-testid="panico"
+          onPointerDown={presionar} onPointerUp={soltar} onPointerLeave={soltar} onPointerCancel={soltar}
+          onContextMenu={(e) => e.preventDefault()}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); empezarCuenta(); } }}
+          className="relative flex h-[72px] w-full touch-none select-none items-center justify-center gap-4 overflow-hidden rounded-[20px] bg-danger font-bold text-on-danger">
+          <span aria-hidden className="absolute inset-y-0 left-0 bg-text/40" style={{ width: `${progreso * 100}%` }} />
+          <span className="relative text-[32px] leading-none">SOS</span>
+          <span className="relative text-left text-[16px] leading-tight">{fase === "presionando" ? "Sigue presionando…" : <>Mantén 3 segundos<br /><span className="font-normal">Avisa a caseta y vecinos</span></>}</span>
+        </button>
+      </div>
     </div>
   );
 }
