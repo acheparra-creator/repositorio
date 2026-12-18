@@ -4,6 +4,7 @@ import { pool } from "@/lib/db";
 import { loginDeDesarrollo } from "@/lib/auth";
 import { entradaPorCorreo } from "@/lib/entrada";
 import { entrarComo } from "./actions";
+import { Logo } from "@/components/Logo";
 import { FormularioCorreo } from "./FormularioCorreo";
 
 export default async function Entrar() {
@@ -11,7 +12,7 @@ export default async function Entrar() {
   if (!loginDeDesarrollo() && entradaPorCorreo()) {
     return (
       <main className="mx-auto max-w-md p-6">
-        <h1 className="text-[28px] font-bold">Mi condominio</h1>
+        <h1 className="-mx-6 -mt-6 mb-6 bg-bg"><Logo /></h1>
         <p className="mt-2 text-text-muted">Te mandamos un código a tu correo. Solo entran las cuentas que dio de alta la administración.</p>
         <FormularioCorreo />
         <p className="mt-6 text-center"><Link href="/privacidad" className="underline text-text-muted">Aviso de privacidad</Link></p>
@@ -21,7 +22,7 @@ export default async function Entrar() {
   if (!loginDeDesarrollo()) {
     return (
       <main className="mx-auto max-w-md p-6">
-        <h1 className="text-[28px] font-bold">Mi condominio</h1>
+        <h1 className="-mx-6 -mt-6 mb-6 bg-bg"><Logo /></h1>
         <p className="mt-2 text-text-muted">
           La entrada por correo todavía no está configurada. Pide acceso a la administración.
         </p>
@@ -34,7 +35,7 @@ export default async function Entrar() {
   );
   return (
     <main className="mx-auto max-w-md p-6">
-      <h1 className="text-[28px] font-bold">Mi condominio</h1>
+      <h1 className="-mx-6 -mt-6 mb-6 bg-bg"><Logo /></h1>
       <p className="mt-1 rounded-[12px] bg-warning-soft p-3 text-warning">
         Modo de prueba: elige un usuario ficticio. Esta pantalla no existe en producción.
       </p>

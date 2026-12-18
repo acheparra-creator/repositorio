@@ -10,14 +10,14 @@ export function Encabezado({ u, volver }: { u: Usuario; volver?: string }) {
   if (!volver) {
     return (
       <header className="border-b border-border bg-bg">
-        <div className="mx-auto max-w-[720px] px-5 pb-3 pt-4">
-          <div className="flex items-center justify-between gap-3">
-            <Logo />
+        <div className="mx-auto max-w-[720px]">
+          <Logo />
+          <div className="flex items-center justify-between gap-3 px-5 py-1">
+            <p className="min-w-0 truncate text-[16px] text-text-muted">
+              <span className="font-bold text-text">{u.nombre}</span> · {casas ? `Casa ${casas}` : ROL[u.rol]}
+            </p>
             <form action={salir}><button className="btn btn-ghost -mr-3 px-3">Salir</button></form>
           </div>
-          <p className="mt-2 truncate text-[16px] text-text-muted">
-            <span className="font-bold text-text">{u.nombre}</span> · {casas ? `Casa ${casas}` : ROL[u.rol]}
-          </p>
         </div>
       </header>
     );

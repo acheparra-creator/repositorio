@@ -9,13 +9,13 @@ const atkinson = Atkinson_Hyperlegible({
 });
 
 export const metadata: Metadata = {
-  title: "Mi condominio",
+  title: "Cumbres Residencial",
   description: "Accesos, avisos, pagos y reportes del condominio",
-  appleWebApp: { capable: true, title: "Condominio", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Cumbres", statusBarStyle: "default" },
   robots: { index: false, follow: false }, // app privada del condominio: fuera de los buscadores
 };
 
-export const viewport: Viewport = { themeColor: "#0f5f66", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#3f5f35", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

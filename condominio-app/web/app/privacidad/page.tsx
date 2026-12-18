@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Aviso de privacidad · Mi condominio" };
+export const metadata = { title: "Aviso de privacidad · Cumbres Residencial" };
 
 // Describe lo que la app guarda de verdad. Si cambia lo que se guarda, cambia este texto.
 const ACTUALIZADO = "16 de diciembre de 2026";
