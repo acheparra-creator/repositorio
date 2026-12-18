@@ -118,7 +118,7 @@ Vercel te da una dirección como `https://nombre.vercel.app`.
 ## 7. La tableta de caseta
 
 1. Da de alta una cuenta con rol **Guardia** y un correo de la caseta al que tengas acceso.
-2. En la tableta, abre la dirección, entra con ese correo (la sesión dura 30 días) y agrega la app
+2. En la tableta, abre la dirección, entra con ese correo (la sesión se renueva con el uso; vence tras 90 días sin abrir la app) y agrega la app
    a la pantalla de inicio.
 
 **Cómo instalarla en cada teléfono (para que lleguen las alertas):**

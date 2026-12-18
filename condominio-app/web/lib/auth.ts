@@ -1,31 +1,11 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { SignJWT, jwtVerify } from "jose";
 import { comoUsuario } from "./db";
-
-const COOKIE = "sesion";
-const DIAS = 30;
-
-function secreto() {
-  const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error("SESSION_SECRET debe tener al menos 32 caracteres");
-  return new TextEncoder().encode(s);
-}
+import { COOKIE, firmarSesion, leerSesion, opcionesCookie } from "./sesion";
 
 export async function iniciarSesion(userId: string) {
-  const token = await new SignJWT({ sub: userId })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime(`${DIAS}d`)
-    .sign(secreto());
-  (await cookies()).set(COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: DIAS * 24 * 3600,
-  });
+  (await cookies()).set(COOKIE, await firmarSesion(userId), opcionesCookie());
 }
 
 export async function cerrarSesion() {
@@ -33,14 +13,7 @@ export async function cerrarSesion() {
 }
 
 export async function idSesion(): Promise<string | null> {
-  const token = (await cookies()).get(COOKIE)?.value;
-  if (!token) return null;
-  try {
-    const { payload } = await jwtVerify(token, secreto(), { algorithms: ["HS256"] });
-    return typeof payload.sub === "string" ? payload.sub : null;
-  } catch {
-    return null;
-  }
+  return (await leerSesion((await cookies()).get(COOKIE)?.value))?.id ?? null;
 }
 
 export type Rol = "admin" | "comite" | "guardia" | "residente";

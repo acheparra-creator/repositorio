@@ -42,7 +42,7 @@ try {
   const html = await (await pa.request.get(`${BASE}/entrar`)).text();
   assert.match(html, /rel="manifest"/);
   assert.match(html, /rel="apple-touch-icon"/);
-  assert.match(html, /rel="icon"[^>]*icon\.svg/);
+  assert.match(html, /rel="icon"[^>]*icon\.png/);
   assert.match(html, /name="robots" content="noindex, nofollow"/);
   ok("instalable: manifiesto, íconos propios (también para iPhone) y fuera de buscadores");
 
