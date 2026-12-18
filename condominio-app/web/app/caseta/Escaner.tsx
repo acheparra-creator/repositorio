@@ -26,6 +26,7 @@ function sonar(ok: boolean) {
       g.gain.setValueAtTime(0.25, ac.currentTime + t);
       o.start(ac.currentTime + t); o.stop(ac.currentTime + t + (ok ? 0.12 : 0.35));
     }
+    setTimeout(() => void ac.close(), 1500); // el iPhone solo permite unos cuantos abiertos
   } catch {}
 }
 

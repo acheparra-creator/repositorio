@@ -2,7 +2,8 @@ import Link from "next/link";
 import { exigirRol } from "@/lib/auth";
 import { comoUsuario } from "@/lib/db";
 import { hora } from "@/lib/formato";
-import { salir } from "@/app/entrar/actions";
+import { ActivarAvisos } from "@/components/ActivarAvisos";
+import { CerrarSesion } from "@/components/CerrarSesion";
 import { Escaner } from "./Escaner";
 import { AlarmaCaseta } from "./AlarmaCaseta";
 import { EntradaManual } from "./EntradaManual";
@@ -27,7 +28,6 @@ export default async function Caseta() {
         <p className="text-[22px] font-bold">Caseta</p>
         <div className="flex items-center gap-2">
           <Link href="/reportes/nuevo" className="btn text-caseta-text-muted" data-testid="caseta-reportar">Reportar algo</Link>
-          <form action={salir}><button className="btn text-caseta-text-muted">Salir</button></form>
         </div>
       </header>
       {/* Fuera de los contenedores con espaciado: la alarma debe cubrir toda la pantalla. */}
@@ -63,6 +63,10 @@ export default async function Caseta() {
           )}
         </section>
       </main>
+      <footer className="mx-auto max-w-[1100px] space-y-6 px-5 pb-6">
+        <ActivarAvisos llavePublica={process.env.VAPID_PUBLIC_KEY ?? null} />
+        <CerrarSesion className="text-caseta-text-muted" />
+      </footer>
     </div>
   );
 }

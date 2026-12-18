@@ -24,6 +24,7 @@ async function entrar(ctx, nombre) {
   await p.goto(`${BASE}/entrar`);
   await p.getByRole("button", { name: new RegExp(nombre) }).click();
   await p.waitForURL((u) => !u.pathname.startsWith("/entrar"));
+  if (nombre.startsWith("Guardia")) await p.getByTestId("activar-sonido").click(); // empezar turno
   return p;
 }
 

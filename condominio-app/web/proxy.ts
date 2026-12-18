@@ -11,4 +11,4 @@ export async function proxy(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/((?!_next/|.*\\.(?:png|webp|js|webmanifest)$).*)"] };
+export const config = { matcher: ["/((?!_next/|.*\\.(?:png|webp|wav|js|webmanifest)$).*)"] };

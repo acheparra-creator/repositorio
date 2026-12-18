@@ -5,6 +5,7 @@ import { Encabezado } from "@/components/Encabezado";
 import { BotonPanico } from "@/components/BotonPanico";
 import { AlertasVecinos } from "@/components/AlertasVecinos";
 import { Icono, type NombreIcono } from "@/components/Icono";
+import { CerrarSesion } from "@/components/CerrarSesion";
 import { ActivarAvisos } from "@/components/ActivarAvisos";
 import { comoUsuario } from "@/lib/db";
 import { pesos } from "@/lib/dinero";
@@ -104,6 +105,7 @@ export default async function Inicio() {
           <Link href="/transparencia" className="py-2 text-accent underline">Ingresos y gastos del condominio</Link>
           <Link href="/privacidad" className="py-2 text-text-muted underline">Aviso de privacidad</Link>
         </p>
+        <CerrarSesion />
       </main>
       {conCasa && <BotonPanico casa={casa} />}
     </>
